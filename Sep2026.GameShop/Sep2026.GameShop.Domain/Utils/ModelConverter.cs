@@ -1,5 +1,7 @@
 using Sep2026.GameShop.Domain.Models;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
+using Sep2026.GameShop.Domain.Shared.PointSystemService.Models;
+using System.Text.Json;
 
 namespace Sep2026.GameShop.Domain.Utils
 {
@@ -78,5 +80,28 @@ namespace Sep2026.GameShop.Domain.Utils
                 IsDeleted = session.IsDeleted,
             };
         }
+
+        //Custom json to dto and dto to json with naming rules
+        public static T ToObjectResponse<T>(string json)
+        {
+            var option = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+            };
+
+            var obj = JsonSerializer.Deserialize<T>(json,option)!;
+            return obj;
+        }
+
+        public static string ToJsonString<T>(T obj)
+        {
+            var option = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            };
+            string json = JsonSerializer.Serialize(obj,option);
+            return json;
+        }
+
     }
 }

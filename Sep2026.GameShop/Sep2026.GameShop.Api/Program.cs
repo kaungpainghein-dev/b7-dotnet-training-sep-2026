@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Sep2026.GameShop.Domain;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
+using Sep2026.GameShop.Domain.Features;
+using Sep2026.GameShop.Domain.Shared.PointSystemService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,13 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.CustomSchemaIds(type => type.FullName?.Replace("+", "."));
 });
+
+#region Configure the loyalty point system as third party api
+
+builder.Services.AddPointSystemHttpClient(builder.Configuration);
+
+#endregion
+
 
 #region Configure the game shop database
 

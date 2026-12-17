@@ -5,7 +5,7 @@ using Sep2026.GameShop.Domain.Features.GameConsoleFeature;
 using Sep2026.GameShop.Domain.Features.GameFeature;
 using Sep2026.GameShop.Domain.Features.GameSessionFeature;
 
-namespace Sep2026.GameShop.Domain;
+namespace Sep2026.GameShop.Domain.Features;
 
 public static class FeatureManager
 {
