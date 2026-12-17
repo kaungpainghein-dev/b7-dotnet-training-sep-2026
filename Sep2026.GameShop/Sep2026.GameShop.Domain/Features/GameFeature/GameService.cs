@@ -23,7 +23,7 @@ public class GameService : IGameService
     public async Task<List<GamesModel.Response>> GetAllGamesAsync()
     {
         List<Game> games = await _db.Games.ToListAsync();
-        List<GamesModel.Response> responses = games.Select(ModelConverter.ConvertGameResponse).ToList();
+        List<GamesModel.Response> responses = games.Select(ModelConverter.ToGameResponse).ToList();
         return responses;
     }
 
@@ -33,7 +33,7 @@ public class GameService : IGameService
 
         if (game == null)
             throw new GameShopServiceException($"Game with Id {id} doesn't exist.", GameShopFailure.NotFound);
-        var response = ModelConverter.ConvertGameResponse(game);
+        var response = ModelConverter.ToGameResponse(game);
 
         return response;
     }
@@ -74,7 +74,7 @@ public class GameService : IGameService
 
         await transaction.CommitAsync();
 
-        return ModelConverter.ConvertGameResponse(newGame);
+        return ModelConverter.ToGameResponse(newGame);
 
 
     }
@@ -121,7 +121,7 @@ public class GameService : IGameService
 
         await transaction.CommitAsync();
 
-        return ModelConverter.ConvertGameResponse(targetGame);
+        return ModelConverter.ToGameResponse(targetGame);
     }
 
     public async Task<bool> DeleteGameAsync(int id,bool isHardDelete = false)

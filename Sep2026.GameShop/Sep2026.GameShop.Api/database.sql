@@ -152,11 +152,20 @@ CREATE TABLE [dbo].[Games] (
 );
 GO
 
+CREATE TABLE [dbo].[Customers] (
+    [Id]                  INT            IDENTITY (1, 1) NOT NULL,
+    [CustomerName]        NVARCHAR (60)  NULL,
+    [CustomerPhoneNumber] VARCHAR (30)   NULL,
+    [CustomerEmail]       VARCHAR (120)  NULL,
+    [IsDeleted]           BIT            NOT NULL CONSTRAINT [DF_Customers_IsDeleted] DEFAULT (0),
+    CONSTRAINT [PK_Customers] PRIMARY KEY CLUSTERED ([Id] ASC)
+);
+GO
+
 CREATE TABLE [dbo].[Bookings] (
     [Id]            INT             IDENTITY (1, 1) NOT NULL,
     [ConsoleId]     INT             NOT NULL,
-    [CustomerName]  NVARCHAR (100)  NOT NULL,
-    [CustomerPhone] NVARCHAR (20)   NOT NULL,
+    [CustomerId]    INT             NOT NULL,
     [StartTime]     DATETIME2       NOT NULL,
     [EndTime]       DATETIME2       NOT NULL,
     [TotalHours]    DECIMAL (4, 2)  NOT NULL,
@@ -167,13 +176,15 @@ CREATE TABLE [dbo].[Bookings] (
     [UpdatedAt]     DATETIME2       NOT NULL CONSTRAINT [DF_Bookings_UpdatedAt] DEFAULT (SYSDATETIME()),
     [IsDeleted]     BIT             NOT NULL,
     CONSTRAINT [PK__Bookings__3214EC07029DEA9A] PRIMARY KEY CLUSTERED ([Id] ASC),
-    CONSTRAINT [FK_Bookings_GameConsoles] FOREIGN KEY ([ConsoleId]) REFERENCES [dbo].[GameConsoles] ([Id])
+    CONSTRAINT [FK_Bookings_GameConsoles] FOREIGN KEY ([ConsoleId]) REFERENCES [dbo].[GameConsoles] ([Id]),
+    CONSTRAINT [FK_Bookings_Customers] FOREIGN KEY ([CustomerId]) REFERENCES [dbo].[Customers] ([Id])
 );
 GO
 
 CREATE TABLE [dbo].[GameSessions] (
     [Id]          INT             IDENTITY (1, 1) NOT NULL,
     [BookingId]   INT             NULL,
+    [CustomerId]  INT             NOT NULL,
     [ConsoleId]   INT             NOT NULL,
     [GameId]      INT             NULL,
     [StartTime]   DATETIME2       NOT NULL,
@@ -186,6 +197,7 @@ CREATE TABLE [dbo].[GameSessions] (
     [IsDeleted]   BIT             NOT NULL,
     CONSTRAINT [PK__GameSess__3214EC07F082BB3C] PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [FK_GameSessions_Bookings] FOREIGN KEY ([BookingId]) REFERENCES [dbo].[Bookings] ([Id]),
+    CONSTRAINT [FK_GameSessions_Customers] FOREIGN KEY ([CustomerId]) REFERENCES [dbo].[Customers] ([Id]),
     CONSTRAINT [FK_GameSessions_GameConsoles] FOREIGN KEY ([ConsoleId]) REFERENCES [dbo].[GameConsoles] ([Id]),
     CONSTRAINT [FK_GameSessions_Games] FOREIGN KEY ([GameId]) REFERENCES [dbo].[Games] ([Id])
 );

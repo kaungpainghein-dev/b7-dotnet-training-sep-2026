@@ -8,8 +8,7 @@ namespace Sep2026.GameShop.Domain.Models
         {
             public int Id { get; set; }
             public int ConsoleId { get; set; }
-            public string? CustomerName { get; set; }
-            public string? CustomerPhone { get; set; }
+            public int CustomerId { get; set; }
             public DateTime StartTime { get; set; }
             public DateTime EndTime { get; set; }
             public decimal TotalHours { get; set; }
@@ -25,11 +24,8 @@ namespace Sep2026.GameShop.Domain.Models
         {
             [Range(1, int.MaxValue)]
             public int ConsoleId { get; set; }
-            [StringLength(100)]
-            public string? CustomerName { get; set; } //optional
-            [Required]
-            [StringLength(20)]
-            public string? CustomerPhone { get; set; }
+            [Range(1, int.MaxValue)]
+            public int CustomerId { get; set; }
             [Required]
             public DateTime? StartTime { get; set; }
             [Required]
@@ -40,10 +36,8 @@ namespace Sep2026.GameShop.Domain.Models
 
         public class UpdateRequest
         {
-            [StringLength(100)]
-            public string? CustomerName { get; set; }
-            [StringLength(20)]
-            public string? CustomerPhone { get; set; }
+            [Range(1, int.MaxValue)]
+            public int? CustomerId { get; set; }
             public DateTime? StartTime { get; set; }
             public DateTime? EndTime { get; set; }
             [StringLength(20)]

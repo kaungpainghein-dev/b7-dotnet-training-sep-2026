@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Sep2026.GameShop.Domain.Features.BookingFeature;
+using Sep2026.GameShop.Domain.Features.CustomerFeature;
 using Sep2026.GameShop.Domain.Features.GameConsoleCategoryFeature;
 using Sep2026.GameShop.Domain.Features.GameConsoleFeature;
 using Sep2026.GameShop.Domain.Features.GameFeature;
@@ -15,6 +16,7 @@ public static class FeatureManager
 
         services.AddScoped<IBookingService, BookingService>();
         services.AddScoped<IGameSessionService, GameSessionService>();
+        services.AddScoped<ICustomerService, CustomerService>();
 
         #endregion
 

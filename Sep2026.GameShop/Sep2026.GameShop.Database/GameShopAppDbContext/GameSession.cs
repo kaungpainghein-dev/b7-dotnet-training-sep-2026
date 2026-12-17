@@ -29,9 +29,13 @@ public partial class GameSession
 
     public bool IsDeleted { get; set; }
 
+    public int CustomerId { get; set; }
+
     public virtual Booking? Booking { get; set; }
 
     public virtual GameConsole Console { get; set; } = null!;
+
+    public virtual Customer Customer { get; set; } = null!;
 
     public virtual Game? Game { get; set; }
 }

@@ -1,7 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Sep2026.GameShop.Database.GameShopAppDbContext;
 
@@ -16,37 +15,13 @@ public partial class GameShopAppDbContext : DbContext
 
     public virtual DbSet<ConsoleCategory> ConsoleCategories { get; set; }
 
+    public virtual DbSet<Customer> Customers { get; set; }
+
     public virtual DbSet<Game> Games { get; set; }
 
     public virtual DbSet<GameConsole> GameConsoles { get; set; }
 
     public virtual DbSet<GameSession> GameSessions { get; set; }
-
-    #region Serialize scheduling and stock changes
-
-    public async Task<IDbContextTransaction> BeginSchedulingTransactionAsync()
-    {
-        var transaction = await Database.BeginTransactionAsync();
-
-        try
-        {
-            await Database.ExecuteSqlRawAsync("""
-                DECLARE @result int;
-                EXEC @result = sp_getapplock @Resource = 'GameShopScheduling', @LockMode = 'Exclusive',
-                    @LockOwner = 'Transaction', @LockTimeout = 15000;
-                IF @result < 0 THROW 50001, 'Unable to lock game shop scheduling.', 1;
-                """);
-
-            return transaction;
-        }
-        catch
-        {
-            await transaction.DisposeAsync();
-            throw;
-        }
-    }
-
-    #endregion
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,8 +31,6 @@ public partial class GameShopAppDbContext : DbContext
 
             entity.Property(e => e.BookingStatus).HasMaxLength(20);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysdatetime())");
-            entity.Property(e => e.CustomerName).HasMaxLength(100);
-            entity.Property(e => e.CustomerPhone).HasMaxLength(20);
             entity.Property(e => e.DepositAmount).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TotalAmount).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TotalHours).HasColumnType("decimal(4, 2)");
@@ -67,6 +40,11 @@ public partial class GameShopAppDbContext : DbContext
                 .HasForeignKey(d => d.ConsoleId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Bookings_GameConsoles");
+
+            entity.HasOne(d => d.Customer).WithMany(p => p.Bookings)
+                .HasForeignKey(d => d.CustomerId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Bookings_Customers");
         });
 
         modelBuilder.Entity<ConsoleCategory>(entity =>
@@ -75,6 +53,17 @@ public partial class GameShopAppDbContext : DbContext
 
             entity.Property(e => e.HourlyRate).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.Name).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<Customer>(entity =>
+        {
+            entity.Property(e => e.CustomerEmail)
+                .HasMaxLength(120)
+                .IsUnicode(false);
+            entity.Property(e => e.CustomerName).HasMaxLength(60);
+            entity.Property(e => e.CustomerPhoneNumber)
+                .HasMaxLength(30)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<Game>(entity =>
@@ -123,6 +112,11 @@ public partial class GameShopAppDbContext : DbContext
                 .HasForeignKey(d => d.ConsoleId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_GameSessions_GameConsoles");
+
+            entity.HasOne(d => d.Customer).WithMany(p => p.GameSessions)
+                .HasForeignKey(d => d.CustomerId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_GameSessions_Customers");
 
             entity.HasOne(d => d.Game).WithMany(p => p.GameSessions)
                 .HasForeignKey(d => d.GameId)

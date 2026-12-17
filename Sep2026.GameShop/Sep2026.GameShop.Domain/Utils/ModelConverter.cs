@@ -7,7 +7,7 @@ namespace Sep2026.GameShop.Domain.Utils
 {
     public static class ModelConverter
     {
-        public static GameConsoleModel.Response ConvertGameConsoleResponse(GameConsole gameConsole)
+        public static GameConsoleModel.Response ToGameConsoleResponse(GameConsole gameConsole)
         {
             return new GameConsoleModel.Response { 
                 Id = gameConsole.Id,
@@ -18,7 +18,7 @@ namespace Sep2026.GameShop.Domain.Utils
             };
         }
 
-        public static ConsoleCategoryModel.Response ConvertConsoleCategoryResponse(ConsoleCategory category)
+        public static ConsoleCategoryModel.Response ToConsoleCategoryResponse(ConsoleCategory category)
         {
             return new ConsoleCategoryModel.Response
             {
@@ -29,7 +29,7 @@ namespace Sep2026.GameShop.Domain.Utils
             };
         }
 
-        public static GamesModel.Response ConvertGameResponse(Game game)
+        public static GamesModel.Response ToGameResponse(Game game)
         {
             return new GamesModel.Response
             {
@@ -42,14 +42,52 @@ namespace Sep2026.GameShop.Domain.Utils
             };
         }
 
-        public static BookingModel.Response ConvertBookingResponse(Booking booking)
+        public static CustomerModel.Response ToCustomerResponse(Customer customer)
+        {
+            return new CustomerModel.Response
+            {
+                Id = customer.Id,
+                CustomerName = customer.CustomerName,
+                CustomerPhoneNumber = customer.CustomerPhoneNumber,
+                CustomerEmail = customer.CustomerEmail,
+                IsDeleted = customer.IsDeleted,
+            };
+        }
+        public static CustomerModel.BookingListResponse ToCustomerBookingListResponse(Customer customer ,List<Booking> bookingList)
+        {
+            List<BookingModel.Response> bookingResponse = bookingList.Select(ToBookingResponse).ToList();
+            return new CustomerModel.BookingListResponse
+            {
+                Id = customer.Id,
+                CustomerName = customer.CustomerName,
+                CustomerPhoneNumber = customer.CustomerPhoneNumber,
+                CustomerEmail = customer.CustomerEmail,
+                IsDeleted = customer.IsDeleted,
+                bookingList = bookingResponse
+            };
+        }
+        public static CustomerModel.GameSessionListResponse ToCustomerGameSessionListResponse(Customer customer,List<GameSession> sessionList)
+        {
+            List<GameSessionModel.Response> gameSessions = sessionList.Select(ToGameSessionResponse).ToList();
+            return new CustomerModel.GameSessionListResponse
+            {
+                Id = customer.Id,
+                CustomerName = customer.CustomerName,
+                CustomerPhoneNumber = customer.CustomerPhoneNumber,
+                CustomerEmail = customer.CustomerEmail,
+                IsDeleted = customer.IsDeleted,
+                gameSessionList = gameSessions
+            };
+
+        }
+
+        public static BookingModel.Response ToBookingResponse(Booking booking)
         {
             return new BookingModel.Response
             {
                 Id = booking.Id,
                 ConsoleId = booking.ConsoleId,
-                CustomerName = booking.CustomerName,
-                CustomerPhone = booking.CustomerPhone,
+                CustomerId = booking.CustomerId,
                 StartTime = booking.StartTime,
                 EndTime = booking.EndTime,
                 TotalHours = booking.TotalHours,
@@ -62,12 +100,13 @@ namespace Sep2026.GameShop.Domain.Utils
             };
         }
 
-        public static GameSessionModel.Response ConvertGameSessionResponse(GameSession session)
+        public static GameSessionModel.Response ToGameSessionResponse(GameSession session)
         {
             return new GameSessionModel.Response
             {
                 Id = session.Id,
                 BookingId = session.BookingId,
+                CustomerId = session.CustomerId,
                 ConsoleId = session.ConsoleId,
                 GameId = session.GameId,
                 StartTime = session.StartTime,

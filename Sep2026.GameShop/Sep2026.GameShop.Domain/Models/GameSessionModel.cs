@@ -8,6 +8,7 @@ namespace Sep2026.GameShop.Domain.Models
         {
             public int Id { get; set; }
             public int? BookingId { get; set; }
+            public int CustomerId { get; set; }
             public int ConsoleId { get; set; }
             public int? GameId { get; set; }
             public DateTime StartTime { get; set; }
@@ -26,6 +27,9 @@ namespace Sep2026.GameShop.Domain.Models
             public int? BookingId { get; set; }
             [Required]
             [Range(1, int.MaxValue)]
+            public int? CustomerId { get; set; }
+            [Required]
+            [Range(1, int.MaxValue)]
             public int? ConsoleId { get; set; }
             [Range(1, int.MaxValue)]
             public int? GameId { get; set; } = null;
@@ -39,6 +43,8 @@ namespace Sep2026.GameShop.Domain.Models
 
         public class UpdateRequest
         {
+            [Range(1, int.MaxValue)]
+            public int? CustomerId { get; set; }
             [Range(1, int.MaxValue)]
             public int? GameId { get; set; }
             public DateTime? StartTime { get; set; }

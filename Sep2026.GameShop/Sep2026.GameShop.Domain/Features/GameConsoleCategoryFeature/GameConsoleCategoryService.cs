@@ -21,7 +21,7 @@ public class GameConsoleCategoryService : IGameConsoleCategoryService
     public async Task<List<ConsoleCategoryModel.Response>> GetAllGameConsoleCategoriesAsync()
     {
         List<ConsoleCategory> categories = await _db.ConsoleCategories.ToListAsync();
-        List<ConsoleCategoryModel.Response> responses = categories.Select(ModelConverter.ConvertConsoleCategoryResponse).ToList();
+        List<ConsoleCategoryModel.Response> responses = categories.Select(ModelConverter.ToConsoleCategoryResponse).ToList();
         return responses;
     }
     public async Task<ConsoleCategoryModel.Response?> GetGameConsoleCategoryByIdAsync(int id)
@@ -30,7 +30,7 @@ public class GameConsoleCategoryService : IGameConsoleCategoryService
         if (category == null)
             return null;
 
-        var response = ModelConverter.ConvertConsoleCategoryResponse(category);
+        var response = ModelConverter.ToConsoleCategoryResponse(category);
         return response;
     }
     public async Task<ConsoleCategoryModel.Response> CreateCosoleCategoryAsync(ConsoleCategoryModel.CreateRequest createRequest)
@@ -54,7 +54,7 @@ public class GameConsoleCategoryService : IGameConsoleCategoryService
             throw new GameShopServiceException("Fail to create new console category");
 
 
-        return ModelConverter.ConvertConsoleCategoryResponse(newCategory);
+        return ModelConverter.ToConsoleCategoryResponse(newCategory);
 
     }
 
@@ -85,7 +85,7 @@ public class GameConsoleCategoryService : IGameConsoleCategoryService
             throw new GameShopServiceException("Fail to update.");
 
         await transaction.CommitAsync();
-        return ModelConverter.ConvertConsoleCategoryResponse(targetCategory);
+        return ModelConverter.ToConsoleCategoryResponse(targetCategory);
 
     }
     public async Task<bool> DeleteConsoleCategoryAsync(int id, bool isHardDelete = false)

@@ -20,7 +20,7 @@ public class GameConsoleService : IGameConsoleService
     public async Task<List<GameConsoleModel.Response>> GetallGameConsolesAsync()
     {
         List<GameConsole> gameConsoles = await _db.GameConsoles.ToListAsync();
-        List<GameConsoleModel.Response> responses = gameConsoles.Select(ModelConverter.ConvertGameConsoleResponse).ToList();
+        List<GameConsoleModel.Response> responses = gameConsoles.Select(ModelConverter.ToGameConsoleResponse).ToList();
         return responses;
     }
 
@@ -31,7 +31,7 @@ public class GameConsoleService : IGameConsoleService
         if (gameConsole == null)
             throw new GameShopServiceException("No Result", GameShopFailure.NotFound);
 
-        var response = ModelConverter.ConvertGameConsoleResponse(gameConsole);
+        var response = ModelConverter.ToGameConsoleResponse(gameConsole);
         return response;
     }
 
@@ -67,7 +67,7 @@ public class GameConsoleService : IGameConsoleService
 
         await transaction.CommitAsync();
 
-        return ModelConverter.ConvertGameConsoleResponse(newGameConsole);
+        return ModelConverter.ToGameConsoleResponse(newGameConsole);
 
     }
     public async Task<GameConsoleModel.Response> UpdateGameConsoleAsync(int id, GameConsoleModel.UpdateRequest updateRequest)
@@ -119,7 +119,7 @@ public class GameConsoleService : IGameConsoleService
 
         await transaction.CommitAsync();
 
-        return ModelConverter.ConvertGameConsoleResponse(targetConsole);
+        return ModelConverter.ToGameConsoleResponse(targetConsole);
     }
 
     public async Task<bool> DeleteGameConsoleAsync(int id, bool isHardDelete = false)

@@ -9,10 +9,6 @@ public partial class Booking
 
     public int ConsoleId { get; set; }
 
-    public string CustomerName { get; set; } = null!;
-
-    public string CustomerPhone { get; set; } = null!;
-
     public DateTime StartTime { get; set; }
 
     public DateTime EndTime { get; set; }
@@ -31,7 +27,11 @@ public partial class Booking
 
     public bool IsDeleted { get; set; }
 
+    public int CustomerId { get; set; }
+
     public virtual GameConsole Console { get; set; } = null!;
+
+    public virtual Customer Customer { get; set; } = null!;
 
     public virtual ICollection<GameSession> GameSessions { get; set; } = new List<GameSession>();
 }

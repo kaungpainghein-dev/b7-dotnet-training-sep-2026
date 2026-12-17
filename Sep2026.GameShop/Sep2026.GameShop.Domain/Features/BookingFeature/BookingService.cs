@@ -22,7 +22,7 @@ public class BookingService : IBookingService
     public async Task<List<BookingModel.Response>> GetAllBookingsAsync()
     {
         List<Booking> bookings = await _db.Bookings.ToListAsync();
-        List<BookingModel.Response> responses = bookings.Select(ModelConverter.ConvertBookingResponse).ToList();
+        List<BookingModel.Response> responses = bookings.Select(ModelConverter.ToBookingResponse).ToList();
         return responses;
     }
 
@@ -32,7 +32,7 @@ public class BookingService : IBookingService
         if (booking == null)
             throw new GameShopServiceException($"Booking with Id {id} doesn't exist", GameShopFailure.NotFound);
 
-        var response = ModelConverter.ConvertBookingResponse(booking);
+        var response = ModelConverter.ToBookingResponse(booking);
         return response;
     }
 
@@ -63,8 +63,8 @@ public class BookingService : IBookingService
             )
             .ToListAsync();
 
-        var overlapBookingResponses = overlappedBookings.Select(ModelConverter.ConvertBookingResponse).ToList();
-        var overlapSessionResponses = overlappedSessions.Select(ModelConverter.ConvertGameSessionResponse).ToList();
+        var overlapBookingResponses = overlappedBookings.Select(ModelConverter.ToBookingResponse).ToList();
+        var overlapSessionResponses = overlappedSessions.Select(ModelConverter.ToGameSessionResponse).ToList();
         var response = new BookingModel.OverlapResponse
         {
             ReqStartTime = reqStartTime,
@@ -99,8 +99,9 @@ public class BookingService : IBookingService
         if (!string.Equals(validConsole.CurrentStatus, "Available", StringComparison.OrdinalIgnoreCase))
             throw new GameShopServiceException($"Console with Id {createRequest.ConsoleId} is not available.", GameShopFailure.Conflict);
 
-        if (string.IsNullOrEmpty(createRequest.CustomerPhone))
-            throw new GameShopServiceException("Phone number is required");
+        bool customerExists = await _db.Customers.AnyAsync(c => c.Id == createRequest.CustomerId && !c.IsDeleted);
+        if (!customerExists)
+            throw new GameShopServiceException($"Customer with Id {createRequest.CustomerId} doesn't exist.", GameShopFailure.NotFound);
 
 
         if (!createRequest.StartTime.HasValue)
@@ -146,9 +147,6 @@ public class BookingService : IBookingService
         if (existingbookingCount > 0 || existingSessioncount > 0)
             throw new GameShopServiceException($"Time schedule conflict with {existingSessioncount} Sessions and {existingbookingCount} Bookings.Try to adjust the time.", GameShopFailure.Conflict);
 
-        if (string.IsNullOrEmpty(createRequest.CustomerName))
-            createRequest.CustomerName = "Unknown";
-
         //customer must pay atleast one session as deposit if they booking ( to make sure customer will arrive )
         //note : if customer paid valid desposit ammount,keep that seat for this booking.
 
@@ -174,8 +172,7 @@ public class BookingService : IBookingService
         Booking newBooking = new Booking
         {
             ConsoleId = validConsole.Id,
-            CustomerName = createRequest.CustomerName,
-            CustomerPhone = createRequest.CustomerPhone,
+            CustomerId = createRequest.CustomerId,
             StartTime = createRequest.StartTime.Value,
             EndTime = createRequest.EndTime.Value,
             DepositAmount = depositAmount,
@@ -196,7 +193,7 @@ public class BookingService : IBookingService
 
         await transaction.CommitAsync();
 
-        return ModelConverter.ConvertBookingResponse(newBooking);
+        return ModelConverter.ToBookingResponse(newBooking);
 
     }
     public async Task<BookingModel.Response> UpdateBookingAsync(int id, BookingModel.UpdateRequest updateRequest)
@@ -218,17 +215,14 @@ public class BookingService : IBookingService
             throw new GameShopServiceException($"Booking is already {targetBooking.BookingStatus.ToLower()}.");
 
 
-        //update customerName
-        if (!string.IsNullOrWhiteSpace(updateRequest.CustomerName))
+        //update customer
+        if (updateRequest.CustomerId.HasValue)
         {
-            targetBooking.CustomerName = updateRequest.CustomerName;
-            hasChanges = true;
-        }
+            bool customerExists = await _db.Customers.AnyAsync(c => c.Id == updateRequest.CustomerId.Value && !c.IsDeleted);
+            if (!customerExists)
+                throw new GameShopServiceException($"Customer with Id {updateRequest.CustomerId.Value} doesn't exist.", GameShopFailure.NotFound);
 
-        //update customer phone
-        if (!string.IsNullOrWhiteSpace(updateRequest.CustomerPhone))
-        {
-            targetBooking.CustomerPhone = updateRequest.CustomerPhone.Trim();
+            targetBooking.CustomerId = updateRequest.CustomerId.Value;
             hasChanges = true;
         }
 
@@ -314,7 +308,7 @@ public class BookingService : IBookingService
 
             decimal? hourlyRate = _db.GameConsoles
                 .Include(c => c.Category)
-                .FirstOrDefault(c => c.Id == targetBooking.ConsoleId)?.Category?.HourlyRate ?? 0;
+                .FirstOrDefault(c => c.Id == targetBooking.ConsoleId)?.Category?.HourlyRate;
 
             if (!hourlyRate.HasValue)
                 throw new GameShopServiceException("Invalid console category", GameShopFailure.NotFound);
@@ -343,7 +337,7 @@ public class BookingService : IBookingService
 
         await transaction.CommitAsync();
 
-        return ModelConverter.ConvertBookingResponse(targetBooking);
+        return ModelConverter.ToBookingResponse(targetBooking);
 
 
     }

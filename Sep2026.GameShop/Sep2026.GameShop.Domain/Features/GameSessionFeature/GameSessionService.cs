@@ -21,7 +21,7 @@ public class GameSessionService : IGameSessionService
     public async Task<List<GameSessionModel.Response>> GetAllGameSessionsAsync()
     {
         List<GameSession> gameSessions = await _db.GameSessions.ToListAsync();
-        List<GameSessionModel.Response> responses = gameSessions.Select(ModelConverter.ConvertGameSessionResponse).ToList();
+        List<GameSessionModel.Response> responses = gameSessions.Select(ModelConverter.ToGameSessionResponse).ToList();
         return responses;
     }
     //Get game session by Id
@@ -30,7 +30,7 @@ public class GameSessionService : IGameSessionService
         GameSession? gameSession = await _db.GameSessions.FirstOrDefaultAsync(g => g.Id == id);
         if (gameSession == null)
             throw new GameShopServiceException($"Game session with Id {id} is not found.", GameShopFailure.NotFound);
-        var response = ModelConverter.ConvertGameSessionResponse(gameSession);
+        var response = ModelConverter.ToGameSessionResponse(gameSession);
         return response;
     }
 
@@ -44,6 +44,13 @@ public class GameSessionService : IGameSessionService
 
         if (!createRequest.ConsoleId.HasValue)
             throw new GameShopServiceException("Must define a seat or game console for this session.");
+
+        if (!createRequest.CustomerId.HasValue)
+            throw new GameShopServiceException("CustomerId is required.");
+
+        bool customerExists = await _db.Customers.AnyAsync(c => c.Id == createRequest.CustomerId.Value && !c.IsDeleted);
+        if (!customerExists)
+            throw new GameShopServiceException($"Customer with Id {createRequest.CustomerId.Value} is not found.", GameShopFailure.NotFound);
 
         //check console
         var reqConsole = _db.GameConsoles
@@ -105,6 +112,9 @@ public class GameSessionService : IGameSessionService
 
             if (createRequest.ConsoleId != reqBooking.ConsoleId)
                 throw new GameShopServiceException($"Booking with Id {createRequest.BookingId} didn't register game console ( {reqConsole.ConsoleNumber} )");
+
+            if (createRequest.CustomerId.Value != reqBooking.CustomerId)
+                throw new GameShopServiceException($"Booking with Id {createRequest.BookingId} belongs to a different customer.");
 
             //check if costumer arrived earlier than book starttime.Owner will ask them to wait.
             if (reqBooking.StartTime - createRequest.StartTime.Value > TimeSpan.FromMinutes(5))
@@ -208,6 +218,7 @@ public class GameSessionService : IGameSessionService
         GameSession newGameSession = new GameSession
         {
             BookingId = createRequest.BookingId.HasValue ? createRequest.BookingId.Value : null,
+            CustomerId = createRequest.CustomerId.Value,
             ConsoleId = createRequest.ConsoleId.Value,
             GameId = createRequest.GameId.HasValue ? createRequest.GameId.Value : null,
             TotalHours = totalHours,
@@ -230,7 +241,7 @@ public class GameSessionService : IGameSessionService
 
         await transaction.CommitAsync();
 
-        return ModelConverter.ConvertGameSessionResponse(newGameSession);
+        return ModelConverter.ToGameSessionResponse(newGameSession);
 
     }
     public async Task<GameSessionModel.Response> UpdateGameSessionAsync(int id, GameSessionModel.UpdateRequest updateRequest)
@@ -247,6 +258,17 @@ public class GameSessionService : IGameSessionService
 
         if (targetSession.IsDeleted)
             throw new GameShopServiceException("Cannot update a deleted game session.");
+
+        // Update customer
+        if (updateRequest.CustomerId.HasValue)
+        {
+            bool customerExists = await _db.Customers.AnyAsync(c => c.Id == updateRequest.CustomerId.Value && !c.IsDeleted);
+            if (!customerExists)
+                throw new GameShopServiceException($"Customer with Id {updateRequest.CustomerId.Value} is not found.", GameShopFailure.NotFound);
+
+            targetSession.CustomerId = updateRequest.CustomerId.Value;
+            hasChanges = true;
+        }
 
         // Update game with stock swap
         if (updateRequest.GameId.HasValue && updateRequest.GameId != targetSession.GameId)
@@ -325,7 +347,7 @@ public class GameSessionService : IGameSessionService
 
             decimal? hourlyRate = _db.GameConsoles
                 .Include(c => c.Category)
-                .FirstOrDefault(c => c.Id == targetSession.ConsoleId)?.Category?.HourlyRate ?? 0;
+                .FirstOrDefault(c => c.Id == targetSession.ConsoleId)?.Category?.HourlyRate;
 
             if (!hourlyRate.HasValue)
                 throw new GameShopServiceException("Invalid console category", GameShopFailure.NotFound);
@@ -362,7 +384,7 @@ public class GameSessionService : IGameSessionService
 
         await transaction.CommitAsync();
 
-        return ModelConverter.ConvertGameSessionResponse(targetSession);
+        return ModelConverter.ToGameSessionResponse(targetSession);
 
     }
     public async Task<bool> DeleteGameSessionAsync(int id, bool isHardDelete = false)
