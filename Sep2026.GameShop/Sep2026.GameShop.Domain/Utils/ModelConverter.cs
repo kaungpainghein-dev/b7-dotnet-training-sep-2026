@@ -116,6 +116,7 @@ namespace Sep2026.GameShop.Domain.Utils
                 PaidAmount = session.PaidAmount,
                 CreatedAt = session.CreatedAt,
                 UpdatedAt = session.UpdatedAt,
+                IsActive = session.IsActive,
                 IsDeleted = session.IsDeleted,
             };
         }

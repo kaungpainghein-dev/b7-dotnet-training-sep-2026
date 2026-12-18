@@ -31,6 +31,8 @@ public partial class GameSession
 
     public int CustomerId { get; set; }
 
+    public bool IsActive { get; set; }
+
     public virtual Booking? Booking { get; set; }
 
     public virtual GameConsole Console { get; set; } = null!;

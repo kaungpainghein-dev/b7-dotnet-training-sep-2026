@@ -194,6 +194,7 @@ CREATE TABLE [dbo].[GameSessions] (
     [PaidAmount]  DECIMAL (18, 2) NOT NULL,
     [CreatedAt]   DATETIME2       NOT NULL CONSTRAINT [DF_GameSessions_CreatedAt] DEFAULT (SYSDATETIME()),
     [UpdatedAt]   DATETIME2       NOT NULL CONSTRAINT [DF_GameSessions_UpdatedAt] DEFAULT (SYSDATETIME()),
+    [IsActive]    BIT             NOT NULL CONSTRAINT [DF_GameSessions_IsActive] DEFAULT (1),
     [IsDeleted]   BIT             NOT NULL,
     CONSTRAINT [PK__GameSess__3214EC07F082BB3C] PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [FK_GameSessions_Bookings] FOREIGN KEY ([BookingId]) REFERENCES [dbo].[Bookings] ([Id]),

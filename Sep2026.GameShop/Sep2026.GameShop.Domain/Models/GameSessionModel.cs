@@ -18,6 +18,7 @@ namespace Sep2026.GameShop.Domain.Models
             public decimal PaidAmount { get; set; }
             public DateTime CreatedAt { get; set; }
             public DateTime UpdatedAt { get; set; }
+            public bool IsActive { get; set; }
             public bool IsDeleted { get; set; }
         }
 
@@ -51,6 +52,7 @@ namespace Sep2026.GameShop.Domain.Models
             public DateTime? EndTime { get; set; }
             [Range(typeof(decimal), "0", "9999999999999999.99")]
             public decimal? PaidAmount { get; set; }
+            public bool? IsActive { get; set; }
         }
     }
 }

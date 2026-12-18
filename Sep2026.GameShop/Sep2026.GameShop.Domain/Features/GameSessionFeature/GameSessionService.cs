@@ -189,6 +189,7 @@ public class GameSessionService : IGameSessionService
                 session.ConsoleId == createRequest.ConsoleId &&
                 session.StartTime < createRequest.EndTime.Value &&
                 session.EndTime > createRequest.StartTime.Value &&
+                session.IsActive &&
                 session.IsDeleted == false
 
             );
@@ -211,7 +212,7 @@ public class GameSessionService : IGameSessionService
         reqConsole.CurrentStatus = "Taken";
 
         //update stock number for taken game
-        if (reqGame != null)
+        if (reqGame != null && reqGame.AvailableStock - 1 >= 0)
             reqGame.AvailableStock--;
 
 
@@ -226,6 +227,7 @@ public class GameSessionService : IGameSessionService
             PaidAmount = paidAmount,
             StartTime = createRequest.StartTime.Value,
             EndTime = createRequest.EndTime.Value,
+            IsActive = true,
             IsDeleted = false,
             CreatedAt = DateTime.Now,
             UpdatedAt = DateTime.Now,
@@ -330,6 +332,7 @@ public class GameSessionService : IGameSessionService
                     session.ConsoleId == targetSession.ConsoleId &&
                     session.StartTime < newEndTime &&
                     session.EndTime > newStartTime &&
+                    session.IsActive &&
                     session.IsDeleted == false
                 );
 
@@ -373,6 +376,37 @@ public class GameSessionService : IGameSessionService
             hasChanges = true;
         }
 
+        // Update IsActive
+        if (updateRequest.IsActive.HasValue && updateRequest.IsActive.Value != targetSession.IsActive)
+        {
+            var game = targetSession.GameId.HasValue
+                ? _db.Games.FirstOrDefault(g => g.Id == targetSession.GameId.Value && !g.IsDeleted)
+                : null;
+
+            //check if the session is disable
+            if (!updateRequest.IsActive.Value)
+            {
+                if (game != null && game.AvailableStock < game.TotalStock)
+                    game.AvailableStock++;
+
+                var console = _db.GameConsoles.FirstOrDefault(c => c.Id == targetSession.ConsoleId);
+                if (console != null && console.CurrentStatus.ToLower() == "taken")
+                    console.CurrentStatus = "Available";
+            }
+            //check if the session is reactivate
+            else
+            {
+                if (game == null)
+                    throw new GameShopServiceException("Game is not found.", GameShopFailure.NotFound);
+                if (game.AvailableStock <= 0)
+                    throw new GameShopServiceException($"'{game.Title}' is currently out of stock.");
+                game.AvailableStock--;
+            }
+
+            targetSession.IsActive = updateRequest.IsActive.Value;
+            hasChanges = true;
+        }
+
         if (!hasChanges)
             throw new GameShopServiceException("No changes provided.");
 
@@ -394,16 +428,16 @@ public class GameSessionService : IGameSessionService
         if (targetSession == null)
             throw new GameShopServiceException($"Game session with Id {id} doesn't exist", GameShopFailure.NotFound);
 
-        if (!targetSession.IsDeleted)
+        if (targetSession.IsActive && !targetSession.IsDeleted)
         {
             if (targetSession.GameId.HasValue)
             {
                 var game = _db.Games.FirstOrDefault(g => g.Id == targetSession.GameId.Value);
-                if (game != null)
+                if (game != null && game.AvailableStock < game.TotalStock)
                     game.AvailableStock++;
             }
             var console = _db.GameConsoles.FirstOrDefault(c => c.Id == targetSession.ConsoleId);
-            if (console != null && console.CurrentStatus.Equals("Taken", StringComparison.OrdinalIgnoreCase) && !_db.GameSessions.Any(s => s.Id != id && s.ConsoleId == targetSession.ConsoleId && !s.IsDeleted))
+            if (console != null && console.CurrentStatus.Equals("Taken", StringComparison.OrdinalIgnoreCase) && !_db.GameSessions.Any(s => s.Id != id && s.ConsoleId == targetSession.ConsoleId && s.IsActive && !s.IsDeleted))
                 console.CurrentStatus = "Available";
         }
 
@@ -413,6 +447,7 @@ public class GameSessionService : IGameSessionService
         }
         else
         {
+            targetSession.IsActive = false;
             targetSession.IsDeleted = true;
             targetSession.UpdatedAt = DateTime.Now;
         }

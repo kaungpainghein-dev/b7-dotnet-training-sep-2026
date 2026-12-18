@@ -59,6 +59,7 @@ public class BookingService : IBookingService
             .Where(session =>
                 session.StartTime < reqEndTime.Value &&
                 session.EndTime > reqStartTime.Value &&
+                session.IsActive &&
                 session.IsDeleted == false
             )
             .ToListAsync();
@@ -139,8 +140,10 @@ public class BookingService : IBookingService
         int existingSessioncount = _db.GameSessions
             .Count(session =>
                 session.ConsoleId == validConsole.Id &&
+                session.Console.CurrentStatus.ToLower() == "taken" &&
                 session.StartTime < createRequest.EndTime.Value &&
                 session.EndTime > createRequest.StartTime.Value &&
+                session.IsActive &&
                 session.IsDeleted == false
                 );
 
@@ -290,6 +293,7 @@ public class BookingService : IBookingService
                     session.BookingId != targetBooking.Id &&
                     session.StartTime < updateRequest.EndTime &&
                     session.EndTime > updateRequest.StartTime &&
+                    session.IsActive &&
                     session.IsDeleted == false
 
                 );

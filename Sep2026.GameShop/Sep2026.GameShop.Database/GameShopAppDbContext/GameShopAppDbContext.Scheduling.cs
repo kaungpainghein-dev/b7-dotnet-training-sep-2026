@@ -10,7 +10,7 @@ public partial class GameShopAppDbContext
     public async Task<IDbContextTransaction> BeginSchedulingTransactionAsync()
     {
         var transaction = await Database.BeginTransactionAsync();
-
+        
         try
         {
             await Database.ExecuteSqlRawAsync("""

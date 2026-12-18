@@ -108,10 +108,31 @@ public class GameService : IGameService
 
         int totalStock = updateRequest.TotalStock ?? targetGame.TotalStock;
         int availableStock = updateRequest.AvailableStock ?? targetGame.AvailableStock;
-        int reservedStock = _db.GameSessions.Count(session => session.GameId == id && !session.IsDeleted);
 
-        if (totalStock < reservedStock || availableStock < 0 || availableStock > totalStock - reservedStock)
+        if (totalStock < availableStock || totalStock < 0 || availableStock < 0)
+            throw new GameShopServiceException("Invalid stock number");
+
+        //check active game sessions within current time to business our.
+
+        DateTime currentTime = DateTime.Now;
+        DateTime businessStartTime = currentTime.Date.AddHours(9);
+        DateTime businessEndTime = currentTime.Date.AddHours(17);
+
+        //count session that used this game.
+        //check session within current time to business end time.
+        int reservedStock = _db.GameSessions
+            .Count(session =>
+                session.GameId == id &&
+                session.IsActive &&
+                !session.IsDeleted &&
+                session.StartTime < businessEndTime &&
+                session.EndTime > businessStartTime
+                );
+        int validAvailableStock = totalStock - reservedStock;
+
+        if (validAvailableStock < 0 || availableStock > validAvailableStock)
             throw new GameShopServiceException("Stock must cover active sessions and cannot exceed total stock.");
+
         targetGame.TotalStock = totalStock;
         targetGame.AvailableStock = availableStock;
 
