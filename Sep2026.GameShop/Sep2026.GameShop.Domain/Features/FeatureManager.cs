@@ -5,6 +5,7 @@ using Sep2026.GameShop.Domain.Features.GameConsoleCategoryFeature;
 using Sep2026.GameShop.Domain.Features.GameConsoleFeature;
 using Sep2026.GameShop.Domain.Features.GameFeature;
 using Sep2026.GameShop.Domain.Features.GameSessionFeature;
+using Sep2026.GameShop.Domain.Features.LoyaltyPointFeature;
 
 namespace Sep2026.GameShop.Domain.Features;
 
@@ -17,6 +18,7 @@ public static class FeatureManager
         services.AddScoped<IBookingService, BookingService>();
         services.AddScoped<IGameSessionService, GameSessionService>();
         services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<IPointSystemService, PointSystemService>();
 
         #endregion
 

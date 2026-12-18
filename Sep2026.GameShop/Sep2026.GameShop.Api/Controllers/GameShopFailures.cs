@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Sep2026.GameShop.Domain;
-using Sep2026.GameShop.Domain.Shared.PointSystemService;
+using Sep2026.GameShop.Domain.Shared.PointSystemClient;
 
 namespace Sep2026.GameShop.Api.Controllers;
 

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Features;
-using Sep2026.GameShop.Domain.Shared.PointSystemService;
+using Sep2026.GameShop.Domain.Shared.PointSystemClient;
 
 var builder = WebApplication.CreateBuilder(args);
 

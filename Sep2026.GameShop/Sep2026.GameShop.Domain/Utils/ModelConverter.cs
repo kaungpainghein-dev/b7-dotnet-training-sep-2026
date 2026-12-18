@@ -1,6 +1,6 @@
 using Sep2026.GameShop.Domain.Models;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
-using Sep2026.GameShop.Domain.Shared.PointSystemService.Models;
+using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
 using System.Text.Json;
 
 namespace Sep2026.GameShop.Domain.Utils

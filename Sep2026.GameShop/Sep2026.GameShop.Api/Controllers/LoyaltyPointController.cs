@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Sep2026.GameShop.Domain.Features.CustomerFeature;
-using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Shared.PointSystemService;
-using Sep2026.GameShop.Domain.Shared.PointSystemService.Models;
+using Sep2026.GameShop.Domain.Features.LoyaltyPointFeature;
+using Sep2026.GameShop.Domain.Shared.PointSystemClient;
+using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
 using Sep2026.GameShop.Domain.Utils;
 
 namespace Sep2026.GameShop.Api.Controllers;
@@ -67,7 +66,7 @@ public class LoyaltyPointController : ControllerBase
         try
         {
 
-            var result = await _pointSystemService.PostClaimRewardAsync(ModelConverter.ToClaimRewardRequest(request));
+            var result = await _pointSystemService.ExecuteClaimRewardAsync(request);
             return Ok(result);
         }
         catch (PointSystemServiceException ex)

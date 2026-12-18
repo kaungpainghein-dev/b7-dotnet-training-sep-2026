@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Sep2026.GameShop.Domain.Shared.PointSystemService;
+namespace Sep2026.GameShop.Domain.Shared.PointSystemClient;
 
 public sealed class PointSystemServiceException(string? message, PointSystemServiceFailure failure = PointSystemServiceFailure.IsNotEnabled) : Exception(message)
 {
@@ -17,6 +11,3 @@ public enum PointSystemServiceFailure
     IsNotEnabled,
     ApiError
 }
-
-
-

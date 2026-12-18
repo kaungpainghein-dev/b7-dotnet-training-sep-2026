@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Sep2026.GameShop.Domain.Shared.PointSystemService.Models;
-
+namespace Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
 
 public class PointSystemModel
 {
@@ -27,7 +20,6 @@ public class PointSystemModel
         public decimal CustomerAmount { get; set; } = 0m;
     }
 
-
     public class AccountLookUpResponse
     {
         public string AccountId { get; set; } = "";
@@ -47,44 +39,32 @@ public class PointSystemModel
         public int StockQuantity { get; set; } = 0;
         public bool IsActive { get; set; } = false;
     }
-    
+
     public class ClaimRewardRequest
     {
         public string ExternalUserId { get; set; } = "";
         public string RewardId { get; set; } = "";
         public string ReferenceId { get; set; } = "";
     }
+
     public class CustomClaimRewardRequest
     {
         public int CustomerId { get; set; } = 0;
         public string RewardId { get; set; } = "";
-
     }
-
-
 
     public class ProcessEventResponse
     {
-
         public int CurrentBalance { get; set; } = 0;
     }
+
     public class ErrorResponse
     {
         public string Error { get; set; } = "";
     }
+
     public class SuccessResponse
     {
         public string Success { get; set; } = "";
     }
-
 }
-
-// just a type enum for execute function for PointSystemService 
-public enum PointSystemUrl
-{
-    PrcoessEvent,
-    CheckAvailablePoints,
-    CheckRewards,
-    ClaimReward
-}
-
