@@ -1,11 +1,14 @@
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.InteropServices;
 
 namespace Sep2026.GameShop.Domain.Models
 {
     public class GameSessionModel
     {
         public class Response
+
         {
+            public string? LoyaltyPointMessage { get; set; } = "";
             public int Id { get; set; }
             public int? BookingId { get; set; }
             public int CustomerId { get; set; }
@@ -26,6 +29,7 @@ namespace Sep2026.GameShop.Domain.Models
         {
             [Range(1, int.MaxValue)]
             public int? BookingId { get; set; }
+            public string? EventKey { get; set; } = "";
             [Required]
             [Range(1, int.MaxValue)]
             public int? CustomerId { get; set; }
@@ -44,6 +48,7 @@ namespace Sep2026.GameShop.Domain.Models
 
         public class UpdateRequest
         {
+            public string EventKey { get; set; } = "";
             [Range(1, int.MaxValue)]
             public int? CustomerId { get; set; }
             [Range(1, int.MaxValue)]

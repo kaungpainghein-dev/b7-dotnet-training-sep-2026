@@ -20,6 +20,14 @@ public class PointSystemModel
         public string? ReferenceId { get; set; }
     }
 
+    public class CustomProcessEventRequest
+    {
+        public int CustomerId { get; set; } = 0;
+        public string EventKey { get; set; } = "";
+        public decimal CustomerAmount { get; set; } = 0m;
+    }
+
+
     public class AccountLookUpResponse
     {
         public string AccountId { get; set; } = "";
@@ -40,11 +48,17 @@ public class PointSystemModel
         public bool IsActive { get; set; } = false;
     }
     
-    public class ClainRewardRequest
+    public class ClaimRewardRequest
     {
         public string ExternalUserId { get; set; } = "";
         public string RewardId { get; set; } = "";
         public string ReferenceId { get; set; } = "";
+    }
+    public class CustomClaimRewardRequest
+    {
+        public int CustomerId { get; set; } = 0;
+        public string RewardId { get; set; } = "";
+
     }
 
 

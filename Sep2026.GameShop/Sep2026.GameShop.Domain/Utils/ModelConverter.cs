@@ -120,6 +120,16 @@ namespace Sep2026.GameShop.Domain.Utils
                 IsDeleted = session.IsDeleted,
             };
         }
+        public static PointSystemModel.ClaimRewardRequest ToClaimRewardRequest(PointSystemModel.CustomClaimRewardRequest request)
+        {
+            return new PointSystemModel.ClaimRewardRequest
+            {
+                ExternalUserId = $"customer-{request.CustomerId}",
+                RewardId = request.RewardId,
+                ReferenceId = Guid.NewGuid().ToString(),
+            };
+        }
+        
 
         //Custom json to dto and dto to json with naming rules
         public static T ToObjectResponse<T>(string json)

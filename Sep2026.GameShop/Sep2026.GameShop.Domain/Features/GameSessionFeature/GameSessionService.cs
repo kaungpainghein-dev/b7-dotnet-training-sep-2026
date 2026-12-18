@@ -1,9 +1,15 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
+using Sep2026.GameShop.Domain.Features.CustomerFeature;
 using Sep2026.GameShop.Domain.Models;
+using Sep2026.GameShop.Domain.Shared.PointSystemService;
+using Sep2026.GameShop.Domain.Shared.PointSystemService.Models;
 using Sep2026.GameShop.Domain.Utils;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,9 +19,11 @@ namespace Sep2026.GameShop.Domain.Features.GameSessionFeature;
 public class GameSessionService : IGameSessionService
 {
     private readonly GameShopAppDbContext _db;
-    public GameSessionService(GameShopAppDbContext db)
+    private readonly IPointSystemService _pointSystemService;
+    public GameSessionService(GameShopAppDbContext db, IPointSystemService pointSystemService)
     {
         _db = db;
+        _pointSystemService = pointSystemService;
     }
     //Get all game sessions
     public async Task<List<GameSessionModel.Response>> GetAllGameSessionsAsync()
@@ -37,6 +45,7 @@ public class GameSessionService : IGameSessionService
     //create game session
     public async Task<GameSessionModel.Response> CreateGameSessionAsync(GameSessionModel.CreateRequest createRequest)
     {
+        #region start processing game session creation
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
 
         if (createRequest == null)
@@ -214,6 +223,8 @@ public class GameSessionService : IGameSessionService
         //update stock number for taken game
         if (reqGame != null && reqGame.AvailableStock - 1 >= 0)
             reqGame.AvailableStock--;
+        //reward point rule
+        // if user buy the session more than specific hourly rate, they will get 1 point for each hour.
 
 
         GameSession newGameSession = new GameSession
@@ -231,9 +242,8 @@ public class GameSessionService : IGameSessionService
             IsDeleted = false,
             CreatedAt = DateTime.Now,
             UpdatedAt = DateTime.Now,
-
-
         };
+        
 
         _db.GameSessions.Add(newGameSession);
 
@@ -242,12 +252,26 @@ public class GameSessionService : IGameSessionService
             throw new GameShopServiceException("Fail to create session");
 
         await transaction.CommitAsync();
+        #endregion
 
-        return ModelConverter.ToGameSessionResponse(newGameSession);
+        #region call point system service to reward point for this customer
+        var processEventRequest = new PointSystemModel.CustomProcessEventRequest
+        {
+            CustomerId = createRequest.CustomerId.Value,
+            CustomerAmount = totalAmount,
+            EventKey = createRequest.EventKey!
+        };
+
+        string loyaltyPointMessage = await _pointSystemService.ExecuteProcessEventAsync(processEventRequest);
+        #endregion
+        var response = ModelConverter.ToGameSessionResponse(newGameSession);
+        response.LoyaltyPointMessage = loyaltyPointMessage;
+        return response;
 
     }
     public async Task<GameSessionModel.Response> UpdateGameSessionAsync(int id, GameSessionModel.UpdateRequest updateRequest)
     {
+        #region process update
         await using var transaction = await _db.BeginSchedulingTransactionAsync();
         if (updateRequest == null)
             throw new GameShopServiceException("Must define a body");
@@ -417,8 +441,12 @@ public class GameSessionService : IGameSessionService
             throw new GameShopServiceException("Unable to update game session.");
 
         await transaction.CommitAsync();
+        #endregion
 
-        return ModelConverter.ToGameSessionResponse(targetSession);
+
+        //model transform
+        var response = ModelConverter.ToGameSessionResponse(targetSession);
+        return response;
 
     }
     public async Task<bool> DeleteGameSessionAsync(int id, bool isHardDelete = false)
@@ -428,7 +456,7 @@ public class GameSessionService : IGameSessionService
         if (targetSession == null)
             throw new GameShopServiceException($"Game session with Id {id} doesn't exist", GameShopFailure.NotFound);
 
-        if (targetSession.IsActive && !targetSession.IsDeleted)
+        if (targetSession.IsActive)
         {
             if (targetSession.GameId.HasValue)
             {
@@ -437,7 +465,7 @@ public class GameSessionService : IGameSessionService
                     game.AvailableStock++;
             }
             var console = _db.GameConsoles.FirstOrDefault(c => c.Id == targetSession.ConsoleId);
-            if (console != null && console.CurrentStatus.Equals("Taken", StringComparison.OrdinalIgnoreCase) && !_db.GameSessions.Any(s => s.Id != id && s.ConsoleId == targetSession.ConsoleId && s.IsActive && !s.IsDeleted))
+            if (console != null && console.CurrentStatus.Equals("Taken", StringComparison.OrdinalIgnoreCase))
                 console.CurrentStatus = "Available";
         }
 

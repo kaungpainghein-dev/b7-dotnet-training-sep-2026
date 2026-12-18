@@ -17,6 +17,7 @@ namespace Sep2026.GameShop.Domain.Shared.PointSystemService
                 client.DefaultRequestHeaders.Add("x-system-id", configuration["LoyaltyPointSystem:SystemId"]);
                 
             });
+            services.AddScoped<IPointSystemService,PointSystemService>();
             return services;
         }
         #endregion

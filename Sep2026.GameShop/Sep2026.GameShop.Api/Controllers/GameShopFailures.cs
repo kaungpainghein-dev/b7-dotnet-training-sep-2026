@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Sep2026.GameShop.Domain;
+using Sep2026.GameShop.Domain.Shared.PointSystemService;
 
 namespace Sep2026.GameShop.Api.Controllers;
 
@@ -10,6 +11,14 @@ internal static class GameShopFailures
         {
             GameShopFailure.NotFound => new NotFoundObjectResult(failure.Message),
             GameShopFailure.Conflict => new ConflictObjectResult(failure.Message),
+            _ => new BadRequestObjectResult(failure.Message)
+        };
+
+    internal static IActionResult ToActionResult(this PointSystemServiceException failure) =>
+        failure.Failure switch
+        {
+            PointSystemServiceFailure.IsNotEnabled => new ObjectResult(failure.Message) { StatusCode = StatusCodes.Status503ServiceUnavailable },
+            PointSystemServiceFailure.ApiError => new ObjectResult(failure.Message) { StatusCode = StatusCodes.Status502BadGateway },
             _ => new BadRequestObjectResult(failure.Message)
         };
 }
