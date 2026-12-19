@@ -4,7 +4,6 @@ global using Sep2026.WalletShop.Domain.Models.User;
 global using Sep2026.WalletShop.Domain.Models.Wallet;
 global using Sep2026.WalletShop.Domain.Models.Sales;
 global using Sep2026.WalletShop.Domain.Models.PointApi;
-global using Sep2026.WalletShop.Domain.Helper;
 global using Sep2026.WalletShop.Domain.Features.PointFeature;
 global using Sep2026.WalletShop.Domain.Features.DailyClaimFeature;
 global using Sep2026.WalletShop.Features.SaleFeature;
