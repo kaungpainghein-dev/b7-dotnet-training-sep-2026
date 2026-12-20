@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Sep2026.SwanHtetSoe.WalletShop.Database.Models;
 using Sep2026.WalletShop.Domain.Models.Sales;
 
@@ -22,56 +23,60 @@ namespace Sep2026.WalletShop.Features.SaleFeature
         {
             SellResult<WalletDto> result = await _inner.SellWalletAsync(dto);
             if (result.IsSuccess && dto.UserId.HasValue)
-            {
-                var purchases = await _inner.GetMyPurchases(dto.UserId.Value);
+            {  
                 var user      = await _userService.GetById(dto.UserId.Value);
+                var purchases = await _inner.GetMyPurchases(dto.UserId.Value);  
+                var lastPurchase = purchases.LastOrDefault();
+                var totalAmount = result.Value!.CalculateTotalAmount(dto.Qty);
 
-                await AwardPointsForFirstPurchase(user, purchases);
-                await AwardPointsForPurchase(user, purchases.LastOrDefault(), totalAmount: result.Value!.CalculateTotalAmount(dto.Qty));
+                await AwardPointsForFirstPurchase(user, purchases, lastPurchase, totalAmount);
+                await AwardPointsForPurchase(user, lastPurchase, totalAmount);
             }
             return result;
         }
 
-        private async Task AwardPointsForFirstPurchase(UserDto? user, List<SaleDto> purchases)
+        private async Task AwardPointsForFirstPurchase(UserDto? user, List<SaleDto> purchases, SaleDto? lastPurchase, decimal totalAmount)
         {
-            try
-            {
-                if (purchases.Count == 1 && user != null)
+            if (purchases.Count == 1 && user != null)
+                await ProcessPointEventAsync(new PointEventParamDto
                 {
-                    await _pointApiClient.ProcessEventAsync(new ProcessEventRequest
-                    {
-                        ExternalUserId = user.UserCode,
-                        FullName       = user.FullName,
-                        Mobile         = user.Mobile,
-                        Email          = user.Email,
-                        EventKey       = EventKeys.FIRST_PURCHASE
-                    });
-                }
-            }
-            catch (Exception ex) { Console.WriteLine($"Point API error (first purchase): {ex.Message}"); }
+                    User        = user,
+                    EventKey    = EventKeys.FIRST_PURCHASE,
+                    TotalAmount = totalAmount,
+                    ReferenceId = lastPurchase?.InvoiceNo ?? string.Empty,
+                    Context     = "first purchase"
+                });
         }
 
         private async Task AwardPointsForPurchase(UserDto? user, SaleDto? lastPurchase, decimal totalAmount)
         {
+            if (user != null)
+                await ProcessPointEventAsync(new PointEventParamDto
+                {
+                    User        = user,
+                    EventKey    = EventKeys.PURCHASE,
+                    TotalAmount = totalAmount,
+                    ReferenceId = lastPurchase?.InvoiceNo ?? string.Empty,
+                    Context     = "purchase"
+                });
+        }
+
+        private async Task ProcessPointEventAsync(PointEventParamDto param)
+        {
             try
             {
-                if (user != null)
+                await _pointApiClient.ProcessEventAsync(new ProcessEventRequest
                 {
-                    string referenceId = lastPurchase?.InvoiceNo ?? string.Empty;
-
-                    await _pointApiClient.ProcessEventAsync(new ProcessEventRequest
-                    {
-                        ExternalUserId = user.UserCode,
-                        FullName       = user.FullName,
-                        Mobile         = user.Mobile,
-                        Email          = user.Email,
-                        EventKey       = EventKeys.PURCHASE,
-                        CustomerAmount = totalAmount,
-                        ReferenceId    = referenceId
-                    });
-                }
+                    ExternalUserId = param.User.UserCode,
+                    FullName       = param.User.FullName,
+                    Mobile         = param.User.Mobile,
+                    Email          = param.User.Email,
+                    EventKey       = param.EventKey,
+                    CustomerAmount = param.TotalAmount,
+                    ReferenceId    = param.ReferenceId
+                });
             }
-            catch (Exception ex) { Console.WriteLine($"Point API error (purchase): {ex.Message}"); }
+            catch (Exception ex) { Console.WriteLine($"Point API error ({param.Context}): {ex.Message}"); }
         }
     }
 }
