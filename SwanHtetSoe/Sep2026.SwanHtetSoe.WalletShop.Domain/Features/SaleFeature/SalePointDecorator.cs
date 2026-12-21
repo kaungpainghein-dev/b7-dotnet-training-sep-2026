@@ -1,7 +1,3 @@
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Sep2026.SwanHtetSoe.WalletShop.Database.Models;
-using Sep2026.WalletShop.Domain.Models.Sales;
-
 namespace Sep2026.WalletShop.Features.SaleFeature
 {
     public class SalePointDecorator : ISaleService
