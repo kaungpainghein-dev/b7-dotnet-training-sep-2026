@@ -25,7 +25,7 @@ public class PointApiClient : IPointApiClient
 
             return response.IsSuccessStatusCode
                 ? Result.Ok()
-                : Result.Failure($"HTTP {(int)response.StatusCode}");
+                : Result.Failure(await GetErrorMessageAsync(response));
         }
         catch (Exception ex) { return Result.Failure(ex.Message); }
     }
@@ -39,7 +39,7 @@ public class PointApiClient : IPointApiClient
             if (IsDisabledResponse(response)) return Result<AccountBalanceResponse>.Disabled();
 
             if (!response.IsSuccessStatusCode)
-                return Result<AccountBalanceResponse>.Failure($"HTTP {(int)response.StatusCode}");
+                return Result<AccountBalanceResponse>.Failure(await GetErrorMessageAsync(response));
 
             var data = await JsonSerializer.DeserializeAsync<AccountBalanceResponse>(
                               await response.Content.ReadAsStreamAsync(), _options);
@@ -59,7 +59,7 @@ public class PointApiClient : IPointApiClient
             if (IsDisabledResponse(response)) return Result<List<RewardDto>>.Disabled();
 
             if (!response.IsSuccessStatusCode)
-                return Result<List<RewardDto>>.Failure($"HTTP {(int)response.StatusCode}");
+                return Result<List<RewardDto>>.Failure(await GetErrorMessageAsync(response));
 
             var data = await JsonSerializer.DeserializeAsync<List<RewardDto>>(
                               await response.Content.ReadAsStreamAsync(), _options);
@@ -80,7 +80,7 @@ public class PointApiClient : IPointApiClient
 
             return response.IsSuccessStatusCode
                 ? Result.Ok()
-                : Result.Failure($"HTTP {(int)response.StatusCode}");
+                : Result.Failure(await GetErrorMessageAsync(response));
         }
         catch (Exception ex) { return Result.Failure(ex.Message); }
     }
@@ -88,4 +88,12 @@ public class PointApiClient : IPointApiClient
     private static bool IsDisabledResponse(HttpResponseMessage response) =>
         response.StatusCode == HttpStatusCode.ServiceUnavailable &&
         response.ReasonPhrase == PointApiConstants.DisabledReasonPhrase;
+
+    private static async Task<string> GetErrorMessageAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        return string.IsNullOrWhiteSpace(body)
+            ? $"HTTP {(int)response.StatusCode}"
+            : $"{body}";
+    }
 }

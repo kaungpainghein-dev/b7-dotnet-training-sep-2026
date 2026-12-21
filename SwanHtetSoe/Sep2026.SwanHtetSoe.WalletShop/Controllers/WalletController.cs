@@ -107,11 +107,17 @@ public class WalletController : ControllerBase
         IActionResult response = default!;
 
         result.Match(
-            success:           ()  => response = Ok("Selling Successful."),
-            walletNotFound:    ()  => response = NotFound("Wallet not found."),
-            insufficientStock: ()  => response = BadRequest("Insufficient stock."),
-            deductionFailed:   ()  => response = BadRequest("Stock deduction failed."));
+            success: () =>
+            {
+                if (result.ApiWarnings.Count > 0)
+                    response = Ok(new { message = "Selling Successful.", warnings = result.ApiWarnings });
+                else
+                    response = Ok("Selling Successful.");
+            },
+            walletNotFound:    () => response = NotFound("Wallet not found."),
+            insufficientStock: () => response = BadRequest("Insufficient stock."),
+            deductionFailed:   () => response = BadRequest("Stock deduction failed."));
 
-        return response!;
+        return response;
     }
 }

@@ -23,22 +23,25 @@ namespace Sep2026.WalletShop.Features.SaleFeature
         {
             SellResult<WalletDto> result = await _inner.SellWalletAsync(dto);
             if (result.IsSuccess && dto.UserId.HasValue)
-            {  
-                var user      = await _userService.GetById(dto.UserId.Value);
-                var purchases = await _inner.GetMyPurchases(dto.UserId.Value);  
+            {
+                var user         = await _userService.GetById(dto.UserId.Value);
+                var purchases    = await _inner.GetMyPurchases(dto.UserId.Value);
                 var lastPurchase = purchases.LastOrDefault();
-                var totalAmount = result.Value!.CalculateTotalAmount(dto.Qty);
+                var totalAmount  = result.Value!.CalculateTotalAmount(dto.Qty);
 
-                await AwardPointsForFirstPurchase(user, purchases, lastPurchase, totalAmount);
-                await AwardPointsForPurchase(user, lastPurchase, totalAmount);
+                var firstPurchaseApiWarning = await AwardPointsForFirstPurchase(user, purchases, lastPurchase, totalAmount);
+                var purchaseApiWarning = await AwardPointsForPurchase(user, lastPurchase, totalAmount);
+
+                if (firstPurchaseApiWarning != null) result.ApiWarnings.Add(firstPurchaseApiWarning);
+                if (purchaseApiWarning != null) result.ApiWarnings.Add(purchaseApiWarning);
             }
             return result;
         }
 
-        private async Task AwardPointsForFirstPurchase(UserDto? user, List<SaleDto> purchases, SaleDto? lastPurchase, decimal totalAmount)
+        private async Task<string?> AwardPointsForFirstPurchase(UserDto? user, List<SaleDto> purchases, SaleDto? lastPurchase, decimal totalAmount)
         {
             if (purchases.Count == 1 && user != null)
-                await ProcessPointEventAsync(new PointEventParamDto
+                return await ProcessPointEventAsync(new PointEventParamDto
                 {
                     User        = user,
                     EventKey    = EventKeys.FIRST_PURCHASE,
@@ -46,12 +49,13 @@ namespace Sep2026.WalletShop.Features.SaleFeature
                     ReferenceId = lastPurchase?.InvoiceNo ?? string.Empty,
                     Context     = "first purchase"
                 });
+            return null;
         }
 
-        private async Task AwardPointsForPurchase(UserDto? user, SaleDto? lastPurchase, decimal totalAmount)
+        private async Task<string?> AwardPointsForPurchase(UserDto? user, SaleDto? lastPurchase, decimal totalAmount)
         {
             if (user != null)
-                await ProcessPointEventAsync(new PointEventParamDto
+                return await ProcessPointEventAsync(new PointEventParamDto
                 {
                     User        = user,
                     EventKey    = EventKeys.PURCHASE,
@@ -59,24 +63,33 @@ namespace Sep2026.WalletShop.Features.SaleFeature
                     ReferenceId = lastPurchase?.InvoiceNo ?? string.Empty,
                     Context     = "purchase"
                 });
+            return null;
         }
 
-        private async Task ProcessPointEventAsync(PointEventParamDto param)
+        private async Task<string?> ProcessPointEventAsync(PointEventParamDto param)
         {
-            try
+            string? apiWarning = null;
+
+            Result result = await _pointApiClient.ProcessEventAsync(new ProcessEventRequest
             {
-                await _pointApiClient.ProcessEventAsync(new ProcessEventRequest
-                {
-                    ExternalUserId = param.User.UserCode,
-                    FullName       = param.User.FullName,
-                    Mobile         = param.User.Mobile,
-                    Email          = param.User.Email,
-                    EventKey       = param.EventKey,
-                    CustomerAmount = param.TotalAmount,
-                    ReferenceId    = param.ReferenceId
-                });
-            }
-            catch (Exception ex) { Console.WriteLine($"Point API error ({param.Context}): {ex.Message}"); }
+                ExternalUserId = param.User.UserCode,
+                FullName       = param.User.FullName,
+                Mobile         = param.User.Mobile,
+                Email          = param.User.Email,
+                EventKey       = param.EventKey,
+                CustomerAmount = param.TotalAmount,
+                ReferenceId    = param.ReferenceId
+            });
+
+            result.Match(
+                success:  ()      => { },
+                disabled: ()      => apiWarning = $"Points service is disabled ({param.Context}).",
+                failure:  (error) => apiWarning = $"Points could not be awarded for {param.Context}: {error}");
+
+            if (apiWarning != null)
+                Console.WriteLine($"Point API warning: {apiWarning}");
+
+            return apiWarning;
         }
     }
 }
