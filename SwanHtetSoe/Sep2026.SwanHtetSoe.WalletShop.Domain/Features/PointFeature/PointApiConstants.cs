@@ -13,4 +13,12 @@ public static class PointApiConstants
         public const string ActiveRewards     = "/api/v1/rewards/active";
         public const string ClaimRedemption   = "/api/v1/redemption/claim";
     }
+
+    public static class Messages
+    {
+        public const string PointSystemDisabled = "Point system disabled.";
+        public const string RewardClaimed       = "Reward Claimed.";
+        public const string DailyRewardClaimed  = "Daily reward claimed.";
+        public const string UserNotFound        = "User not found.";
+    }
 }
