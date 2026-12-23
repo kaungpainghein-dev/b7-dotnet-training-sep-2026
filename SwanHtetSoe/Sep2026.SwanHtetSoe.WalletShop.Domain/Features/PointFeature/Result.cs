@@ -1,21 +1,20 @@
 namespace Sep2026.WalletShop.Domain.Features.PointFeature;
 
-public sealed class Result
+public class Result
 {
-    public bool IsSuccess { get; }
-    public bool IsDisabled { get; }
-    public string? Error { get; }
+    public bool IsSuccess  { get; protected set; }
+    public bool IsDisabled { get; protected set; }
+    public string? Error   { get; protected set; }
 
-    private Result(bool isSuccess, bool isDisabled, string? error)
-    {
-        IsSuccess = isSuccess;
-        IsDisabled = isDisabled;
-        Error = error;
-    }
+    protected Result() { }
 
-    public static Result Ok()                  => new(true,  false, null);
-    public static Result Disabled()            => new(false, true,  null);
-    public static Result Failure(string error) => new(false, false, error);
+    public static Result Ok()                  => new() { IsSuccess = true };
+    public static Result Disabled()            => new() { IsDisabled = true };
+    public static Result Failure(string error) => new() { Error = error };
+
+    public Result<T> To<T>() => IsDisabled
+        ? Result<T>.Disabled()
+        : Result<T>.Failure(Error!);
 
     public void Match(
         Action         success,
@@ -28,16 +27,13 @@ public sealed class Result
     }
 }
 
-public class Result<T>
+public class Result<T> : Result
 {
-    public bool   IsSuccess  { get; private set; }
-    public bool   IsDisabled { get; private set; }
-    public T?     Value      { get; private set; }
-    public string Error      { get; private set; } = string.Empty;
+    public T? Value { get; private set; }
 
     public static Result<T> Ok(T value)           => new() { IsSuccess = true,  Value = value };
-    public static Result<T> Disabled()            => new() { IsDisabled = true };
-    public static Result<T> Failure(string error) => new() { Error = error };
+    public static new Result<T> Disabled()        => new() { IsDisabled = true };
+    public static new Result<T> Failure(string error) => new() { Error = error };
 
     public void Match(
         Action<T>      success,
@@ -46,7 +42,7 @@ public class Result<T>
     {
         if (IsSuccess)  { success(Value!); return; }
         if (IsDisabled) { disabled();      return; }
-        failure(Error);
+        failure(Error!);
     }
 }
 

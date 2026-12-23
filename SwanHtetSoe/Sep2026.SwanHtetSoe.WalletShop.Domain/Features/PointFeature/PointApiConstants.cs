@@ -20,5 +20,6 @@ public static class PointApiConstants
         public const string RewardClaimed       = "Reward Claimed.";
         public const string DailyRewardClaimed  = "Daily reward claimed.";
         public const string UserNotFound        = "User not found.";
+        public const string EmptyResponse       = "Empty response";
     }
 }

@@ -1,93 +1,147 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.Options;
+using Sep2026.WalletShop.Domain.Models.PointApi;
 
 namespace Sep2026.WalletShop.Domain.Features.PointFeature;
 
 public class PointApiClient : IPointApiClient
 {
     private readonly HttpClient _client;
+    private readonly IOptionsMonitor<PointApiSettings> _settings;
 
     private readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true };
 
-    public PointApiClient(IHttpClientFactory httpClientFactory)
+    public PointApiClient(IHttpClientFactory httpClientFactory, IOptionsMonitor<PointApiSettings> settings)
     {
-        _client = httpClientFactory.CreateClient(PointApiConstants.ClientName);
+        _client   = httpClientFactory.CreateClient(PointApiConstants.ClientName);
+        _settings = settings;
     }
+
+    #region ProcessEventAsync
 
     public async Task<Result> ProcessEventAsync(ProcessEventRequest request)
     {
         try
         {
-            var response = await _client.PostAsJsonAsync(PointApiConstants.Routes.ProcessEvent, request);
-
-            if (IsDisabledResponse(response)) return Result.Disabled();
-
-            return response.IsSuccessStatusCode
-                ? Result.Ok()
-                : Result.Failure(await GetErrorMessageAsync(response));
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, PointApiConstants.Routes.ProcessEvent)
+            {
+                Content = JsonContent.Create(request)
+            };
+            var response = await SendRequestAsync(httpRequest);
+            return await ParseResultAsync(response);
         }
         catch (Exception ex) { return Result.Failure(ex.Message); }
     }
+
+    #endregion
+
+    #region GetBalanceAsync
 
     public async Task<Result<AccountBalanceResponse>> GetBalanceAsync(string externalUserId)
     {
         try
         {
-            var response = await _client.GetAsync($"{PointApiConstants.Routes.AccountLookup}/{externalUserId}");
+            var httpRequest = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"{PointApiConstants.Routes.AccountLookup}/{externalUserId}");
 
-            if (IsDisabledResponse(response)) return Result<AccountBalanceResponse>.Disabled();
-
-            if (!response.IsSuccessStatusCode)
-                return Result<AccountBalanceResponse>.Failure(await GetErrorMessageAsync(response));
-
-            var data = await JsonSerializer.DeserializeAsync<AccountBalanceResponse>(
-                              await response.Content.ReadAsStreamAsync(), _options);
-            return data is null
-                ? Result<AccountBalanceResponse>.Failure("Empty response")
-                : Result<AccountBalanceResponse>.Ok(data);
+            var response = await SendRequestAsync(httpRequest);
+            var result   = await ParseResultAsync(response);
+            return await ParseJsonResultAsync<AccountBalanceResponse>(response, result);
         }
         catch (Exception ex) { return Result<AccountBalanceResponse>.Failure(ex.Message); }
     }
+
+    #endregion
+
+    #region GetActiveRewardsAsync
 
     public async Task<Result<List<RewardDto>>> GetActiveRewardsAsync()
     {
         try
         {
-            var response = await _client.GetAsync(PointApiConstants.Routes.ActiveRewards);
-
-            if (IsDisabledResponse(response)) return Result<List<RewardDto>>.Disabled();
-
-            if (!response.IsSuccessStatusCode)
-                return Result<List<RewardDto>>.Failure(await GetErrorMessageAsync(response));
-
-            var data = await JsonSerializer.DeserializeAsync<List<RewardDto>>(
-                              await response.Content.ReadAsStreamAsync(), _options);
-            return data is null
-                ? Result<List<RewardDto>>.Failure("Empty response")
-                : Result<List<RewardDto>>.Ok(data);
+            var httpRequest = new HttpRequestMessage(HttpMethod.Get, PointApiConstants.Routes.ActiveRewards);
+            var response    = await SendRequestAsync(httpRequest);
+            var result      = await ParseResultAsync(response);
+            return await ParseJsonResultAsync<List<RewardDto>>(response, result);
         }
         catch (Exception ex) { return Result<List<RewardDto>>.Failure(ex.Message); }
     }
+
+    #endregion
+
+    #region ClaimRewardAsync
 
     public async Task<Result> ClaimRewardAsync(ClaimRewardRequest request)
     {
         try
         {
-            var response = await _client.PostAsJsonAsync(PointApiConstants.Routes.ClaimRedemption, request);
-
-            if (IsDisabledResponse(response)) return Result.Disabled();
-
-            return response.IsSuccessStatusCode
-                ? Result.Ok()
-                : Result.Failure(await GetErrorMessageAsync(response));
+            var httpRequest = new HttpRequestMessage(HttpMethod.Post, PointApiConstants.Routes.ClaimRedemption)
+            {
+                Content = JsonContent.Create(request)
+            };
+            var response = await SendRequestAsync(httpRequest);
+            return await ParseResultAsync(response);
         }
         catch (Exception ex) { return Result.Failure(ex.Message); }
     }
 
+    #endregion
+
+    #region SendRequestAsync
+
+    private async Task<HttpResponseMessage> SendRequestAsync(HttpRequestMessage request)
+    {
+        if (!_settings.CurrentValue.Enabled)
+            return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            {
+                ReasonPhrase = PointApiConstants.DisabledReasonPhrase
+            };
+
+        return await _client.SendAsync(request);
+    }
+
+    #endregion
+
+    #region ParseResultAsync
+
+    private static async Task<Result> ParseResultAsync(HttpResponseMessage response)
+    {
+        if (IsDisabledResponse(response)) return Result.Disabled();
+
+        return response.IsSuccessStatusCode
+            ? Result.Ok()
+            : Result.Failure(await GetErrorMessageAsync(response));
+    }
+
+    #endregion
+
+    #region ParseJsonResultAsync
+
+    private async Task<Result<T>> ParseJsonResultAsync<T>(HttpResponseMessage response, Result baseResult)
+    {
+        if (!baseResult.IsSuccess) return baseResult.To<T>();
+
+        var data = await JsonSerializer.DeserializeAsync<T>(
+                       await response.Content.ReadAsStreamAsync(), _options);
+        return data is null
+            ? Result<T>.Failure(PointApiConstants.Messages.EmptyResponse)
+            : Result<T>.Ok(data);
+    }
+
+    #endregion
+
+    #region IsDisabledResponse
+
     private static bool IsDisabledResponse(HttpResponseMessage response) =>
         response.StatusCode == HttpStatusCode.ServiceUnavailable &&
         response.ReasonPhrase == PointApiConstants.DisabledReasonPhrase;
+
+    #endregion
+
+    #region GetErrorMessageAsync
 
     private static async Task<string> GetErrorMessageAsync(HttpResponseMessage response)
     {
@@ -96,4 +150,6 @@ public class PointApiClient : IPointApiClient
             ? $"HTTP {(int)response.StatusCode}"
             : $"{body}";
     }
+
+    #endregion
 }

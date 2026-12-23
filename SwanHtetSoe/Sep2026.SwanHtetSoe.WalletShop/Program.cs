@@ -20,7 +20,6 @@ builder.Services.AddDbContext<WalletShopDbContext>(options =>
 
 builder.Services.Configure<PointApiSettings>(builder.Configuration.GetSection(PointApiConstants.ConfigSection));
 
-builder.Services.AddTransient<PointApiEnabledHandler>();
 builder.Services.AddHttpClient(PointApiConstants.ClientName, (sp, client) =>
 {
     var settings = sp.GetRequiredService<IOptionsMonitor<PointApiSettings>>().CurrentValue;
@@ -28,8 +27,7 @@ builder.Services.AddHttpClient(PointApiConstants.ClientName, (sp, client) =>
     client.DefaultRequestHeaders.Add("x-system-id", settings.SystemId);
     client.DefaultRequestHeaders.Add("x-api-key", settings.ApiKey);
     client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
-})
-.AddHttpMessageHandler<PointApiEnabledHandler>();
+});
 
 builder.Services.AddScoped<IWalletService, WalletService>();
 builder.Services.AddScoped<IUserService, UserService>();
