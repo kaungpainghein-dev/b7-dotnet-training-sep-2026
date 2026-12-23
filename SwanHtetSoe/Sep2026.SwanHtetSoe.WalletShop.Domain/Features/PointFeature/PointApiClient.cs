@@ -48,8 +48,7 @@ public class PointApiClient : IPointApiClient
                 $"{PointApiConstants.Routes.AccountLookup}/{externalUserId}");
 
             var response = await SendRequestAsync(httpRequest);
-            var result   = await ParseResultAsync(response);
-            return await ParseJsonResultAsync<AccountBalanceResponse>(response, result);
+            return await ParseJsonResultAsync<AccountBalanceResponse>(response);
         }
         catch (Exception ex) { return Result<AccountBalanceResponse>.Failure(ex.Message); }
     }
@@ -64,8 +63,7 @@ public class PointApiClient : IPointApiClient
         {
             var httpRequest = new HttpRequestMessage(HttpMethod.Get, PointApiConstants.Routes.ActiveRewards);
             var response    = await SendRequestAsync(httpRequest);
-            var result      = await ParseResultAsync(response);
-            return await ParseJsonResultAsync<List<RewardDto>>(response, result);
+            return await ParseJsonResultAsync<List<RewardDto>>(response);
         }
         catch (Exception ex) { return Result<List<RewardDto>>.Failure(ex.Message); }
     }
@@ -120,9 +118,12 @@ public class PointApiClient : IPointApiClient
 
     #region ParseJsonResultAsync
 
-    private async Task<Result<T>> ParseJsonResultAsync<T>(HttpResponseMessage response, Result baseResult)
+    private async Task<Result<T>> ParseJsonResultAsync<T>(HttpResponseMessage response)
     {
-        if (!baseResult.IsSuccess) return baseResult.To<T>();
+        if (IsDisabledResponse(response)) return Result<T>.Disabled();
+
+        if (!response.IsSuccessStatusCode)
+            return Result<T>.Failure(await GetErrorMessageAsync(response));
 
         var data = await JsonSerializer.DeserializeAsync<T>(
                        await response.Content.ReadAsStreamAsync(), _options);

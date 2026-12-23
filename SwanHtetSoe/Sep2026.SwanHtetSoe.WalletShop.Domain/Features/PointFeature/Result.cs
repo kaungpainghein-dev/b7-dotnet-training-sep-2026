@@ -12,10 +12,6 @@ public class Result
     public static Result Disabled()            => new() { IsDisabled = true };
     public static Result Failure(string error) => new() { Error = error };
 
-    public Result<T> To<T>() => IsDisabled
-        ? Result<T>.Disabled()
-        : Result<T>.Failure(Error!);
-
     public void Match(
         Action         success,
         Action         disabled,
