@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Sep2026.GameShopWebApi/Sep2026.GameShopWebApi.csproj" />
+    <ProjectReference Include="../../Sep2026.GameShop/Sep2026.GameShop.Api/Sep2026.GameShop.Api.csproj" />
   </ItemGroup>
 </Project>
