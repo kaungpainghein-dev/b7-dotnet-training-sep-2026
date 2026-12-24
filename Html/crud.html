@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+</head>
+
+<body>
+    <label for="productName" class="form-label mb-2">Product Name</label>
+    <input type="text" class="form-control" id="productName" placeholder="Enter Product Name">
+
+    <label for="quantity" class="form-label mb-2">Quantity</label>
+    <input type="number" class="form-control" id="quantity" placeholder="Enter Quantity">
+
+    <button type="button" class="btn-outline theme-success" id="btnSave">Save</button>
+
+    <table class="table table-responsive">
+        <thead>
+            <tr>
+                <th></th>
+                <th>No.</th>
+                <th>Product Name</th>
+                <th>Product Quantity</th>
+            </tr>
+        </thead>
+        <tbody id="tbDataTable">
+            <tr>
+                <td>
+                    <button type="button" class="btn btn-warning">Edit</button>
+                    <button type="button" class="btn btn-warning">
+                        Delete
+                    </button>
+                </td>
+                <td>1</td>
+                <td>Apple</td>
+                <td>10</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
+        crossorigin="anonymous"></script>
+
+    <script>
+        const _tableName = "products";
+        let editIndex = null;
+
+        loadData();
+
+        $('#btnSave').click(function () {
+            if (editIndex == null) {
+                // save
+
+                const _productName = $('#productName').val();
+                const _qty = $('#quantity').val();
+
+                // localStorage.setItem("productName", productName);
+                // localStorage.setItem("quantity", qty);
+
+                // let products = [];
+
+                // // existing products
+
+                // let existingProducts = localStorage.getItem(_tableName); // [0]
+                // // if(existingProducts == null){
+                // // }
+                // // else{
+                // //     products = JSON.parse(existingProducts);
+                // // }
+
+                // if (existingProducts != null) {
+                //     products = JSON.parse(existingProducts);
+                // }
+
+                let products = getProducts();
+
+                // add new product
+
+                let newProduct = {
+                    productName: _productName,
+                    qty: _qty
+                }
+
+                products.push(newProduct); // [0], [1]
+
+                let jsonStr = JSON.stringify(products);
+
+                localStorage.setItem(_tableName, jsonStr);
+
+                // sessionStorage.setItem("productName", productName);
+                // sessionStorage.setItem("quantity", qty);
+            } else {
+                // update
+
+                const _productName = $('#productName').val();
+                const _qty = $('#quantity').val();
+                let updateProduct = {
+                    productName: _productName,
+                    qty: _qty
+                }
+
+                let products = getProducts();
+                products[editIndex] = updateProduct;
+
+                let jsonStr = JSON.stringify(products);
+                localStorage.setItem(_tableName, jsonStr);
+
+                editIndex = null;
+            }
+
+            $('#productName').val("");
+            $('#quantity').val("");
+
+            loadData();
+        })
+
+        function loadData() {
+            let products = getProducts();
+
+            $('#tbDataTable').html("");
+
+            for (let i = 0; i < products.length; i++) {
+                const product = products[i];
+                console.log({ product });
+
+                let trRow = `
+                            <tr>
+                                <td>
+                                    <button type="button" class="btn btn-warning" onclick="editProduct(${i})">
+                                        Edit
+                                    </button>
+                                    <button type="button" class="btn btn-warning" onclick="deleteProduct(${i})">
+                                        Delete
+                                    </button>
+                                </td>
+                                <td>${i + 1}</td>
+                                <td>${product.productName}</td>
+                                <td>1${product.qty}</td>
+                            </tr>`;
+
+                $('#tbDataTable').append(trRow);
+            }
+        }
+
+        function getProducts() {
+            let products = [];
+
+            let existingProducts = localStorage.getItem(_tableName);
+            if (existingProducts != null) {
+                products = JSON.parse(existingProducts);
+            }
+
+            return products;
+        }
+
+        function editProduct(index) {
+            let products = getProducts();
+
+            let product = products[index];
+
+            $('#productName').val(product.productName);
+            $('#quantity').val(product.qty);
+
+            editIndex = index;
+        }
+
+        function deleteProduct(index) {
+            let isDelete = confirm("are your sure want to delete?");
+            if (!isDelete) {
+                return;
+            }
+
+            let products = getProducts();
+
+            products.splice(index, 1);
+
+            let jsonStr = JSON.stringify(products);
+            localStorage.setItem(_tableName, jsonStr);
+
+            loadData();
+        }
+    </script>
+</body>
+
+</html>
