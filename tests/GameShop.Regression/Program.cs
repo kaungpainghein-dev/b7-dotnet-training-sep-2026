@@ -1,12 +1,15 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Configuration;
+using Sep2026.GameShop.Domain.Shared.PointSystemClient;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Sep2026.GameShopWebApi.Domain;
-using Sep2026.GameShopWebApi.Controllers;
-using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
-using Sep2026.GameShopWebApi.Domain.Models;
+using Sep2026.GameShop.Domain;
+using Sep2026.GameShop.Api.Controllers;
+using Sep2026.GameShop.Domain.Features;
+using Sep2026.GameShop.Database.GameShopAppDbContext;
+using Sep2026.GameShop.Domain.Models;
 
 // The regression only creates and removes its own uniquely named database.
 var connectionString = new SqlConnectionStringBuilder(
@@ -19,9 +22,30 @@ var connectionString = new SqlConnectionStringBuilder(
 var services = new ServiceCollection();
 services.AddDbContext<GameShopAppDbContext>(options => options.UseSqlServer(connectionString.ConnectionString));
 services.AddFeatures();
+var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["LoyaltyPointSystem:IsEnabled"] = "false" }).Build();
+services.AddSingleton<IConfiguration>(configuration);
+services.AddPointSystemHttpClient(configuration);
 using var serviceProvider = services.BuildServiceProvider();
 using var setupScope = serviceProvider.CreateScope();
 var db = setupScope.ServiceProvider.GetRequiredService<GameShopAppDbContext>();
+
+// Seed payment for valid sessions; preserve explicit amounts used by payment-boundary tests.
+GameSessionModel.CreateRequest FundSession(GameSessionModel.CreateRequest request)
+{
+    if (request.PaidAmount != 0 || request.ConsoleId is null || request.StartTime is null || request.EndTime is null)
+        return request;
+    var console = db.GameConsoles.AsNoTracking().Include(c => c.Category).SingleOrDefault(c => c.Id == request.ConsoleId);
+    if (console?.Category is null) return request;
+    decimal total = decimal.Round((decimal)(request.EndTime.Value - request.StartTime.Value).TotalHours * console.Category.HourlyRate, 2, MidpointRounding.AwayFromZero);
+    if (total < 0 || total > 9999999999999999.99m) return request;
+    if (request.BookingId.HasValue)
+    {
+        var booking = db.Bookings.AsNoTracking().SingleOrDefault(b => b.Id == request.BookingId.Value);
+        if (booking is not null) total = booking.TotalAmount - booking.DepositAmount;
+    }
+    request.PaidAmount = total;
+    return request;
+}
 
 async Task<IActionResult> Invoke<TController>(Func<TController, Task<IActionResult>> action)
 {
@@ -34,6 +58,9 @@ async Task<IActionResult> Invoke<TController>(Func<TController, Task<IActionResu
 try
 {
     db.Database.EnsureCreated();
+    var customer = new Customer { CustomerName = "Regression", CustomerPhoneNumber = "123" };
+    db.Customers.Add(customer);
+    db.SaveChanges();
     var category = new ConsoleCategory { Name = "Test", HourlyRate = 10 };
     var console = new GameConsole { Category = category, ConsoleNumber = "A", CurrentStatus = "Available" };
     var secondConsole = new GameConsole { Category = category, ConsoleNumber = "B", CurrentStatus = "Available" };
@@ -44,14 +71,13 @@ try
     DateTime start = DateTime.Today.AddDays(1).AddHours(10);
     var booking = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new()
     {
-        ConsoleId = console.Id, CustomerPhone = "123", StartTime = start.AddHours(-1), EndTime = start
+        CustomerId = customer.Id, ConsoleId = console.Id, StartTime = start.AddHours(-1), EndTime = start
     })));
     var bookingRaceStart = start.AddDays(4);
     var bookingRace = await Task.WhenAll(Enumerable.Range(0, 2).Select(_ =>
         Invoke<BookingController>(controller => controller.CreateBooking(new()
         {
-            ConsoleId = secondConsole.Id,
-            CustomerPhone = "123",
+            CustomerId = customer.Id, ConsoleId = secondConsole.Id,
             StartTime = bookingRaceStart,
             EndTime = bookingRaceStart.AddHours(1)
         }))));
@@ -63,17 +89,17 @@ try
 
     var request = new GameSessionModel.CreateRequest
     {
-        ConsoleId = console.Id, StartTime = start, EndTime = start.AddHours(1), GameId = int.MaxValue
+        CustomerId = customer.Id, ConsoleId = console.Id, StartTime = start, EndTime = start.AddHours(1), GameId = int.MaxValue
     };
-    Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(request)) is NotFoundObjectResult, "Unknown positive game ID must be rejected");
+    Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(request))) is NotFoundObjectResult, "Unknown positive game ID must be rejected");
     request.GameId = game.Id;
-    var session = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(request)));
+    var session = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(request))));
     db.Entry(game).Reload();
     Assert(game.AvailableStock == 0, "Creation must reserve stock");
-    Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new()
+    Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new()
     {
-        ConsoleId = secondConsole.Id, GameId = game.Id, StartTime = start, EndTime = start.AddHours(1)
-    })) is BadRequestObjectResult, "Out-of-stock games must be rejected");
+        CustomerId = customer.Id, ConsoleId = secondConsole.Id, GameId = game.Id, StartTime = start, EndTime = start.AddHours(1)
+    }))) is BadRequestObjectResult, "Out-of-stock games must be rejected");
     Assert(await Invoke<BookingController>(controller => controller.UpdateBooking(booking.Id, new() { StartTime = start.AddMinutes(30), EndTime = start.AddMinutes(90) })) is ConflictObjectResult,
         "Booking changes must reject another session");
     var overlaps = (BookingModel.OverlapResponse)Ok(await Invoke<BookingController>(controller => controller.CheckBookings(start.AddMinutes(30), start.AddMinutes(90))));
@@ -89,9 +115,9 @@ try
     // A completed booking and its session can be deleted in dependency order.
     var linkedRequest = new GameSessionModel.CreateRequest
     {
-        ConsoleId = console.Id, BookingId = booking.Id, StartTime = start.AddHours(-1), EndTime = start, PaidAmount = 10
+        CustomerId = customer.Id, ConsoleId = console.Id, BookingId = booking.Id, StartTime = start.AddHours(-1), EndTime = start, PaidAmount = 10
     };
-    var linked = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(linkedRequest)));
+    var linked = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(linkedRequest))));
     Ok(await Invoke<GameSessionsController>(controller => controller.DeleteGameSession(linked.Id)));
     Assert(await Invoke<BookingController>(controller => controller.DeleteBooking(booking.Id, true)) is BadRequestObjectResult, "Hard delete must retain FK protection for soft-deleted sessions");
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(booking.Id)));
@@ -99,10 +125,10 @@ try
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(booking.Id, true)));
 
     var results = await Task.WhenAll(new[] { console.Id, secondConsole.Id }.Select(id =>
-        Invoke<GameSessionsController>(controller => controller.CreateGameSession(new()
+        Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new()
         {
-            ConsoleId = id, GameId = game.Id, StartTime = start.AddHours(2), EndTime = start.AddHours(3)
-        }))));
+            CustomerId = customer.Id, ConsoleId = id, GameId = game.Id, StartTime = start.AddHours(2), EndTime = start.AddHours(3)
+        })))));
     Assert(results.Count(r => r is OkObjectResult) == 1, "Concurrent sessions must not over-reserve one game copy");
     db.Entry(game).Reload();
     Assert(game.AvailableStock == 0, "Concurrent stock must remain zero");
@@ -162,10 +188,10 @@ try
     var cleanupGame = new Game { Title = "Cleanup", TotalStock = 1, AvailableStock = 1 };
     db.AddRange(cleanupConsole, cleanupGame);
     db.SaveChanges();
-    var cleanupSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new()
+    var cleanupSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new()
     {
-        ConsoleId = cleanupConsole.Id, GameId = cleanupGame.Id, StartTime = start.AddHours(4), EndTime = start.AddHours(5)
-    })));
+        CustomerId = customer.Id, ConsoleId = cleanupConsole.Id, GameId = cleanupGame.Id, StartTime = start.AddHours(4), EndTime = start.AddHours(5)
+    }))));
     foreach (DateTime invalidEnd in new[] { start.AddHours(4), start.AddHours(4).AddMinutes(-1) })
         Assert(await Invoke<GameSessionsController>(controller => controller.UpdateGameSession(cleanupSession.Id, new() { EndTime = invalidEnd })) is BadRequestObjectResult,
             "Session updates must reject zero or negative intervals");
@@ -199,18 +225,18 @@ try
     var futureStart = start.AddDays(1);
     foreach (DateTime invalidEnd in new[] { futureStart, futureStart.AddMinutes(-1) })
     {
-        Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { ConsoleId = reusedNumber.Id, CustomerPhone = "123", StartTime = futureStart, EndTime = invalidEnd })) is BadRequestObjectResult,
+        Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { CustomerId = customer.Id, ConsoleId = reusedNumber.Id, StartTime = futureStart, EndTime = invalidEnd })) is BadRequestObjectResult,
             "Bookings must reject zero or negative intervals");
-        Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new() { ConsoleId = reusedNumber.Id, StartTime = futureStart, EndTime = invalidEnd })) is BadRequestObjectResult,
+        Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new() { CustomerId = customer.Id, ConsoleId = reusedNumber.Id, StartTime = futureStart, EndTime = invalidEnd }))) is BadRequestObjectResult,
             "Sessions must reject zero or negative intervals");
     }
-    Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { ConsoleId = reusedNumber.Id, CustomerPhone = "123", StartTime = futureStart, EndTime = futureStart.AddHours(1), DepositAmount = -1 })) is BadRequestObjectResult,
+    Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { CustomerId = customer.Id, ConsoleId = reusedNumber.Id, StartTime = futureStart, EndTime = futureStart.AddHours(1), DepositAmount = -1 })) is BadRequestObjectResult,
         "Negative deposits must be rejected");
-    Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { ConsoleId = reusedNumber.Id, CustomerPhone = "123", StartTime = futureStart, EndTime = futureStart.AddHours(1), DepositAmount = 11 })) is BadRequestObjectResult,
+    Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { CustomerId = customer.Id, ConsoleId = reusedNumber.Id, StartTime = futureStart, EndTime = futureStart.AddHours(1), DepositAmount = 11 })) is BadRequestObjectResult,
         "Deposits above total must be rejected");
     var deposited = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new()
     {
-        ConsoleId = reusedNumber.Id, CustomerPhone = "123", StartTime = futureStart, EndTime = futureStart.AddHours(1), DepositAmount = 5
+        CustomerId = customer.Id, ConsoleId = reusedNumber.Id, StartTime = futureStart, EndTime = futureStart.AddHours(1), DepositAmount = 5
     })));
     foreach (DateTime invalidEnd in new[] { futureStart, futureStart.AddMinutes(-1) })
         Assert(await Invoke<BookingController>(controller => controller.UpdateBooking(deposited.Id, new() { EndTime = invalidEnd })) is BadRequestObjectResult,
@@ -232,19 +258,19 @@ try
     DateTime durationStart = start.AddDays(2);
     foreach (double hours in new[] { 8d, 24d })
     {
-        Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { ConsoleId = durationConsole.Id, CustomerPhone = "123", StartTime = durationStart, EndTime = durationStart.AddHours(hours) })) is BadRequestObjectResult,
+        Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { CustomerId = customer.Id, ConsoleId = durationConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(hours) })) is BadRequestObjectResult,
             "Bookings must end within business hours on the requested day");
-        Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new() { ConsoleId = durationConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(hours) })) is BadRequestObjectResult,
+        Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new() { CustomerId = customer.Id, ConsoleId = durationConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(hours) }))) is BadRequestObjectResult,
             "Sessions must end within business hours on the requested day");
     }
-    var durationBooking = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new() { ConsoleId = durationConsole.Id, CustomerPhone = "123", StartTime = durationStart, EndTime = durationStart.AddHours(1) })));
+    var durationBooking = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new() { CustomerId = customer.Id, ConsoleId = durationConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(1) })));
     Assert(await Invoke<BookingController>(controller => controller.UpdateBooking(durationBooking.Id, new() { EndTime = durationStart.AddHours(8) })) is BadRequestObjectResult,
         "Booking updates must stay within business hours");
     Ok(await Invoke<BookingController>(controller => controller.UpdateBooking(durationBooking.Id, new() { EndTime = durationStart.AddHours(7) })));
     Assert(db.Bookings.AsNoTracking().Single(b => b.Id == durationBooking.Id).TotalHours == 7m,
         "Bookings may end exactly at closing");
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(durationBooking.Id, true)));
-    var durationSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new() { ConsoleId = durationConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(1) })));
+    var durationSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new() { CustomerId = customer.Id, ConsoleId = durationConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(1) }))));
     Assert(await Invoke<GameSessionsController>(controller => controller.UpdateGameSession(durationSession.Id, new() { EndTime = durationStart.AddHours(8) })) is BadRequestObjectResult,
         "Session updates must stay within business hours");
     Ok(await Invoke<GameSessionsController>(controller => controller.UpdateGameSession(durationSession.Id, new() { EndTime = durationStart.AddHours(7) })));
@@ -257,12 +283,12 @@ try
     db.SaveChanges();
     var earliestBooking = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new()
     {
-        ConsoleId = earliestConsole.Id, CustomerPhone = "123", StartTime = DateTime.MinValue.AddHours(9), EndTime = DateTime.MinValue.AddHours(10)
+        CustomerId = customer.Id, ConsoleId = earliestConsole.Id, StartTime = DateTime.MinValue.AddHours(9), EndTime = DateTime.MinValue.AddHours(10)
     })));
-    var earliestSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new()
+    var earliestSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new()
     {
-        ConsoleId = earliestConsole.Id, BookingId = earliestBooking.Id, StartTime = DateTime.MinValue.AddHours(9), EndTime = DateTime.MinValue.AddHours(10), PaidAmount = 10
-    })));
+        CustomerId = customer.Id, ConsoleId = earliestConsole.Id, BookingId = earliestBooking.Id, StartTime = DateTime.MinValue.AddHours(9), EndTime = DateTime.MinValue.AddHours(10), PaidAmount = 10
+    }))));
     Ok(await Invoke<GameSessionsController>(controller => controller.DeleteGameSession(earliestSession.Id, true)));
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(earliestBooking.Id, true)));
 
@@ -270,15 +296,15 @@ try
     var expensiveConsole = new GameConsole { Category = expensive, ConsoleNumber = "Expensive-1", CurrentStatus = "Available" };
     db.GameConsoles.Add(expensiveConsole);
     db.SaveChanges();
-    Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { ConsoleId = expensiveConsole.Id, CustomerPhone = "123", StartTime = durationStart, EndTime = durationStart.AddHours(2) })) is BadRequestObjectResult,
+    Assert(await Invoke<BookingController>(controller => controller.CreateBooking(new() { CustomerId = customer.Id, ConsoleId = expensiveConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(2) })) is BadRequestObjectResult,
         "Booking total must fit decimal(18,2)");
-    Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new() { ConsoleId = expensiveConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(2) })) is BadRequestObjectResult,
+    Assert(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new() { CustomerId = customer.Id, ConsoleId = expensiveConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(2) }))) is BadRequestObjectResult,
         "Session total must fit decimal(18,2)");
-    var expensiveBooking = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new() { ConsoleId = expensiveConsole.Id, CustomerPhone = "123", StartTime = durationStart, EndTime = durationStart.AddHours(1) })));
+    var expensiveBooking = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new() { CustomerId = customer.Id, ConsoleId = expensiveConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(1) })));
     Assert(await Invoke<BookingController>(controller => controller.UpdateBooking(expensiveBooking.Id, new() { EndTime = durationStart.AddHours(2) })) is BadRequestObjectResult,
         "Booking total update must reject SQL overflow");
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(expensiveBooking.Id, true)));
-    var expensiveSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new() { ConsoleId = expensiveConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(1) })));
+    var expensiveSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new() { CustomerId = customer.Id, ConsoleId = expensiveConsole.Id, StartTime = durationStart, EndTime = durationStart.AddHours(1) }))));
     Assert(await Invoke<GameSessionsController>(controller => controller.UpdateGameSession(expensiveSession.Id, new() { EndTime = durationStart.AddHours(2) })) is BadRequestObjectResult,
         "Session total update must reject SQL overflow");
     Ok(await Invoke<GameSessionsController>(controller => controller.DeleteGameSession(expensiveSession.Id, true)));
@@ -296,19 +322,19 @@ try
     DateTime centStart = start.AddDays(3);
     var roundedCreate = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new()
     {
-        ConsoleId = centConsole.Id, CustomerPhone = "123", StartTime = centStart, EndTime = centStart.AddHours(1).AddMilliseconds(-1), DepositAmount = 5000
+        CustomerId = customer.Id, ConsoleId = centConsole.Id, StartTime = centStart, EndTime = centStart.AddHours(1).AddMilliseconds(-1), DepositAmount = 5000
     })));
     Assert(roundedCreate.TotalAmount == 5000, "Deposit validation must compare the SQL-rounded bill on create");
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(roundedCreate.Id, true)));
     var fractionalDeposit = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new()
     {
-        ConsoleId = centConsole.Id, CustomerPhone = "123", StartTime = centStart, EndTime = centStart.AddHours(1).AddMilliseconds(-1), DepositAmount = 5000.004m
+        CustomerId = customer.Id, ConsoleId = centConsole.Id, StartTime = centStart, EndTime = centStart.AddHours(1).AddMilliseconds(-1), DepositAmount = 5000.004m
     })));
     Assert(fractionalDeposit.DepositAmount == 5000 && fractionalDeposit.TotalAmount == 5000, "Fractional deposit must compare and return stored cents");
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(fractionalDeposit.Id, true)));
     var roundedUpdate = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new()
     {
-        ConsoleId = centConsole.Id, CustomerPhone = "123", StartTime = centStart, EndTime = centStart.AddHours(1), DepositAmount = 5000
+        CustomerId = customer.Id, ConsoleId = centConsole.Id, StartTime = centStart, EndTime = centStart.AddHours(1), DepositAmount = 5000
     })));
     var fractionalUpdate = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.UpdateBooking(roundedUpdate.Id, new() { DepositAmount = 5000.004m })));
     Assert(fractionalUpdate.DepositAmount == 5000, "Fractional deposit updates must use stored cents");
@@ -318,10 +344,10 @@ try
     })));
     Assert(shortened.TotalAmount == 5000 && shortened.DepositAmount == 5000, "One-millisecond shortening must compare the SQL-rounded bill");
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(roundedUpdate.Id, true)));
-    var centSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new()
+    var centSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new()
     {
-        ConsoleId = centConsole.Id, StartTime = centStart, EndTime = centStart.AddHours(1).AddMilliseconds(-1), PaidAmount = 5000.004m
-    })));
+        CustomerId = customer.Id, ConsoleId = centConsole.Id, StartTime = centStart, EndTime = centStart.AddHours(1).AddMilliseconds(-1), PaidAmount = 5000.004m
+    }))));
     Assert(centSession.PaidAmount == 5000, "Session create payment must use stored cents");
     Assert(centSession.TotalAmount == 5000, "Session create bill must round to stored cents");
     var centSessionUpdate = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.UpdateGameSession(centSession.Id, new()
@@ -333,12 +359,12 @@ try
     Ok(await Invoke<GameSessionsController>(controller => controller.DeleteGameSession(centSession.Id, true)));
     var paidBooking = (BookingModel.Response)Ok(await Invoke<BookingController>(controller => controller.CreateBooking(new()
     {
-        ConsoleId = centConsole.Id, CustomerPhone = "123", StartTime = centStart, EndTime = centStart.AddHours(1), DepositAmount = 4999.995m
+        CustomerId = customer.Id, ConsoleId = centConsole.Id, StartTime = centStart, EndTime = centStart.AddHours(1), DepositAmount = 4999.995m
     })));
-    var paidSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(new()
+    var paidSession = (GameSessionModel.Response)Ok(await Invoke<GameSessionsController>(controller => controller.CreateGameSession(FundSession(new()
     {
-        ConsoleId = centConsole.Id, BookingId = paidBooking.Id, StartTime = centStart, EndTime = centStart.AddHours(1), PaidAmount = 0.004m
-    })));
+        CustomerId = customer.Id, ConsoleId = centConsole.Id, BookingId = paidBooking.Id, StartTime = centStart, EndTime = centStart.AddHours(1), PaidAmount = 0.004m
+    }))));
     Assert(paidSession.PaidAmount == 5000, "Booked payments must compare the sum of stored deposit/payment cents");
     Ok(await Invoke<GameSessionsController>(controller => controller.DeleteGameSession(paidSession.Id, true)));
     Ok(await Invoke<BookingController>(controller => controller.DeleteBooking(paidBooking.Id, true)));
@@ -354,13 +380,13 @@ try
         new GamesModel.UpdateRequest { TotalStock = -1 },
         new ConsoleCategoryModel.CreateRequest { Name = new string('x', 51), HourlyPrice = 5000 },
         new ConsoleCategoryModel.UpdateRequest { HourlyPrice = decimal.MaxValue },
-        new BookingModel.CreateRequest { ConsoleId = 1, CustomerPhone = new string('1', 21), StartTime = start, EndTime = start.AddHours(1) },
+        new BookingModel.CreateRequest { ConsoleId = 1, CustomerId = 0, StartTime = start, EndTime = start.AddHours(1) },
         new BookingModel.UpdateRequest { DepositAmount = -1 },
         new BookingModel.UpdateRequest { BookingStatus = new string('x', 21) },
         new GameConsoleModel.UpdateRequest { ConsoleNumber = new string('x', 21) },
         new GameConsoleModel.UpdateRequest { CurrentStatus = new string('x', 21) },
         new GameConsoleModel.UpdateRequest { CategoryId = 0 },
-        new GameSessionModel.CreateRequest { ConsoleId = 1, GameId = 0, StartTime = start, EndTime = start.AddHours(1) },
+        new GameSessionModel.CreateRequest { CustomerId = customer.Id, ConsoleId = 1, GameId = 0, StartTime = start, EndTime = start.AddHours(1) },
         new GameSessionModel.UpdateRequest { PaidAmount = decimal.MaxValue }
     ];
     Assert(invalidRequests.All(request => !Valid(request)), "Schema-bound request validation missed invalid input");
@@ -373,7 +399,7 @@ finally
     db.Database.EnsureDeleted();
 }
 
-static object Ok(IActionResult result) => result is OkObjectResult ok ? ok.Value! : throw new Exception($"Expected 200, got {result.GetType().Name}");
+static object Ok(IActionResult result) => result is OkObjectResult ok ? ok.Value! : throw new Exception($"Expected 200, got {result.GetType().Name}: {(result as ObjectResult)?.Value}");
 static void Assert(bool condition, string message)
 {
     if (!condition) throw new Exception(message);
