@@ -13,7 +13,13 @@ namespace Sep2026.WalletShop.Features.SaleFeature
             _userService    = userService;
         }
 
+        #region GetMyPurchases
+
         public Task<List<SaleDto>> GetMyPurchases(int userId) => _inner.GetMyPurchases(userId);
+
+        #endregion
+
+        #region SellWalletAsync
 
         public async Task<SellResult<WalletDto>> SellWalletAsync(SellWalletDto dto)
         {
@@ -37,6 +43,10 @@ namespace Sep2026.WalletShop.Features.SaleFeature
             return result;
         }
 
+        #endregion
+
+        #region AwardPointsForFirstPurchase
+
         private async Task<string?> AwardPointsForFirstPurchase(UserDto? user, List<SaleDto> purchases, SaleDto? lastPurchase, decimal totalAmount)
         {
             if (purchases.Count == 1 && user != null)
@@ -50,6 +60,10 @@ namespace Sep2026.WalletShop.Features.SaleFeature
                 });
             return null;
         }
+
+        #endregion
+
+        #region AwardPointsForPurchase
 
         private async Task<string?> AwardPointsForPurchase(UserDto? user, SaleDto? lastPurchase, decimal totalAmount)
         {
@@ -65,11 +79,15 @@ namespace Sep2026.WalletShop.Features.SaleFeature
             return null;
         }
 
+        #endregion
+
+        #region ProcessPointEventAsync
+
         private async Task<string?> ProcessPointEventAsync(PointEventParamDto param)
         {
             string? apiWarning = null;
 
-            Result result = await _pointApiClient.ProcessEventAsync(new ProcessEventRequest
+            Result result = await _pointApiClient.AwardPointsAsync(new AwardPointsRequest
             {
                 ExternalUserId = param.User.UserCode,
                 FullName       = param.User.FullName,
@@ -90,5 +108,7 @@ namespace Sep2026.WalletShop.Features.SaleFeature
 
             return apiWarning;
         }
+
+        #endregion
     }
 }

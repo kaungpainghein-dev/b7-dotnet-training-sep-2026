@@ -26,7 +26,7 @@ public class DailyClaimService : IDailyClaimService
         if (alreadyClaimed)
             return Result.Failure("ALREADY_CLAIMED");
 
-        var request = new ProcessEventRequest
+        var request = new AwardPointsRequest
         {
             ExternalUserId = user.UserCode,
             FullName       = user.FullName,
@@ -35,7 +35,7 @@ public class DailyClaimService : IDailyClaimService
             EventKey       = EventKeys.DAILY_LOGIN
         };
 
-        Result result = await _pointApiClient.ProcessEventAsync(request);
+        Result result = await _pointApiClient.AwardPointsAsync(request);
 
         if (result.IsSuccess)
         {

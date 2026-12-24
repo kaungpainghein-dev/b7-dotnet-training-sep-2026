@@ -19,9 +19,9 @@ public class PointApiClient : IPointApiClient
         _settings = settings;
     }
 
-    #region ProcessEventAsync
+    #region AwardPointsAsync
 
-    public async Task<Result> ProcessEventAsync(ProcessEventRequest request)
+    public async Task<Result<AwardPointsResponse>> AwardPointsAsync(AwardPointsRequest request)
     {
         try
         {
@@ -30,9 +30,9 @@ public class PointApiClient : IPointApiClient
                 Content = JsonContent.Create(request)
             };
             var response = await SendRequestAsync(httpRequest);
-            return await ParseResultAsync(response);
+            return await ParseJsonResultAsync<AwardPointsResponse>(response);
         }
-        catch (Exception ex) { return Result.Failure(ex.Message); }
+        catch (Exception ex) { return Result<AwardPointsResponse>.Failure(ex.Message); }
     }
 
     #endregion
