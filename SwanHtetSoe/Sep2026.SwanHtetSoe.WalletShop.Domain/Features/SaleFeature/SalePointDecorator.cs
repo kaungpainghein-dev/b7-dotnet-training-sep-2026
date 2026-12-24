@@ -20,16 +20,19 @@ namespace Sep2026.WalletShop.Features.SaleFeature
             SellResult<WalletDto> result = await _inner.SellWalletAsync(dto);
             if (result.IsSuccess && dto.UserId.HasValue)
             {
+                // --- Loyalty Points: Resolve user & purchase history ---
                 var user         = await _userService.GetById(dto.UserId.Value);
                 var purchases    = await _inner.GetMyPurchases(dto.UserId.Value);
                 var lastPurchase = purchases.LastOrDefault();
                 var totalAmount  = result.Value!.CalculateTotalAmount(dto.Qty);
 
+                // Award points for first-time purchase and regular purchase (null = no warning)
                 var firstPurchaseApiWarning = await AwardPointsForFirstPurchase(user, purchases, lastPurchase, totalAmount);
-                var purchaseApiWarning = await AwardPointsForPurchase(user, lastPurchase, totalAmount);
+                var purchaseApiWarning      = await AwardPointsForPurchase(user, lastPurchase, totalAmount);
 
+                // Collect any API warnings returned from the loyalty point awards
                 if (firstPurchaseApiWarning != null) result.ApiWarnings.Add(firstPurchaseApiWarning);
-                if (purchaseApiWarning != null) result.ApiWarnings.Add(purchaseApiWarning);
+                if (purchaseApiWarning      != null) result.ApiWarnings.Add(purchaseApiWarning);
             }
             return result;
         }
