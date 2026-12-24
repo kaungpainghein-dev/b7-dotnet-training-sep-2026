@@ -7,6 +7,11 @@
     <Project Path="Sep2026.ConsoleApp5.Database/Sep2026.ConsoleApp5.Database.csproj" Id="9db46fa9-6448-4acb-92f5-ceeb41ba4c39" />
     <Project Path="Sep2026.ConsoleApp5/Sep2026.ConsoleApp5.csproj" Id="21b6e168-8f94-4a9b-bb5e-61f9e1c4f42f" />
   </Folder>
+  <Folder Name="/HnitThitMayKyaw.SupermarketPos.NLayer/">
+    <Project Path="HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess/HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess.csproj" />
+    <Project Path="HnitThitMayKyaw.SupermarketPos.NLayer.Domain/HnitThitMayKyaw.SupermarketPos.NLayer.Domain.csproj" />
+    <Project Path="HnitThitMayKyaw.SupermarketPos.NLayer/HnitThitMayKyaw.SupermarketPos.NLayer.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
   </Folder>
