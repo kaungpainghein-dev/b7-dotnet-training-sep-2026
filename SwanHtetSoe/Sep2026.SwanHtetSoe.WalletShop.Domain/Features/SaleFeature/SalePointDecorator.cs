@@ -20,7 +20,7 @@ namespace Sep2026.WalletShop.Features.SaleFeature
             SellResult<WalletDto> result = await _inner.SellWalletAsync(dto);
             if (result.IsSuccess && dto.UserId.HasValue)
             {
-                // --- Loyalty Points: Resolve user & purchase history ---
+                // --- Resolve user & purchase history ---
                 var user         = await _userService.GetById(dto.UserId.Value);
                 var purchases    = await _inner.GetMyPurchases(dto.UserId.Value);
                 var lastPurchase = purchases.LastOrDefault();
