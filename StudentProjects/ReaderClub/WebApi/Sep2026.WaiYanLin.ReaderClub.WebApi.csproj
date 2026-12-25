@@ -11,8 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
-	  <ProjectReference Include="..\Sep2026.WaiYanLin.ReaderClub.Database\Sep2026.WaiYanLin.ReaderClub.Database.csproj" />
-	  <ProjectReference Include="..\Sep2026.WaiYanLin.ReaderClub.Database\Sep2026.WaiYanLin.ReaderClub.Database.csproj" />
+	  <ProjectReference Include="..\Database\Sep2026.WaiYanLin.ReaderClub.Database.csproj" />
+	  <ProjectReference Include="..\Database\Sep2026.WaiYanLin.ReaderClub.Database.csproj" />
   </ItemGroup>
 
 </Project>

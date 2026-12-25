@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Database/Sep2026.WaiYanLin.ReaderClub.Database.csproj" />
+  <Project Path="WebApi/Sep2026.WaiYanLin.ReaderClub.WebApi.csproj" />
+</Solution>
