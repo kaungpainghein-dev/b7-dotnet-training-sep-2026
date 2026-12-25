@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="NLayer/Database/Sep2026.SwanHtetSoe.RecipeAndPantryFinder.NLayerTech.Database.csproj" />
+  <Project Path="NLayer/Domain/Sep2026.SwanHtetSoe.RecipeAndPantryFinder.NLayerTech.Domain.csproj" />
+  <Project Path="NLayer/WebApi/Sep2026.SwanHtetSoe.RecipeAndPantryFinder.NLayerTech.csproj" />
+  <Project Path="Original/Database/Sep2026.SwanHtetSoe.RecipeAndPantryFinder.database.csproj" />
+  <Project Path="Original/WebApi/Sep2026.SwanHtetSoe.RecipeAndPantryFinder.csproj" />
+</Solution>

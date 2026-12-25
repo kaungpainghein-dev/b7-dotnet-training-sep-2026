@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="NLayer/DataAccess/HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess.csproj" />
+  <Project Path="NLayer/Domain/HnitThitMayKyaw.SupermarketPos.NLayer.Domain.csproj" />
+  <Project Path="NLayer/WebApi/HnitThitMayKyaw.SupermarketPos.NLayer.csproj" />
+  <Project Path="Original/Database/Sep2026.HnitThitMayKyaw.SupermarketPos.Database.csproj" />
+  <Project Path="Original/WebApi/Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi.csproj" />
+</Solution>

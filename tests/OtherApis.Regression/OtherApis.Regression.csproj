@@ -6,11 +6,11 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Sep2026.NanHsuThetPaing.Battleship/Sep2026.NanHsuThetPaing.Battleship/Sep2026.NanHsuThetPaing.Battleship.csproj" />
-    <ProjectReference Include="../../Sep2026.WaiYanLin.ReaderClub/Sep2026.WaiYanLin.ReaderClub.WebApi/Sep2026.WaiYanLin.ReaderClub.WebApi.csproj" />
-    <ProjectReference Include="../../Sep2026.EaintMhueSan.ClinicPatientRecord/Sep2026.ClinicPatientRecord/Sep2026.ClinicPatientRecord.API.csproj" />
-    <ProjectReference Include="../../Sep2026.ShweWuttHmone.MagicNumberTrick/Sep2026.MagicNumberTrick.WebApi/Sep2026.MagicNumberTrick.WebApi.csproj" />
-    <ProjectReference Include="../../Sep2026.Thazineihlaing.PersonalityTest.Webapi/Sep2026.Thazineihlaing.PersonalityTest.Webapi.csproj" />
-    <ProjectReference Include="../../Sep2026.Panyooneain_Movie Watchlist System/Sep2026.Panyooneain_Movie Watchlist System.csproj" />
+    <ProjectReference Include="../../StudentProjects/Battleship/WebApi/Sep2026.NanHsuThetPaing.Battleship.csproj" />
+    <ProjectReference Include="../../StudentProjects/ReaderClub/WebApi/Sep2026.WaiYanLin.ReaderClub.WebApi.csproj" />
+    <ProjectReference Include="../../StudentProjects/ClinicPatientRecord/WebApi/Sep2026.ClinicPatientRecord.API.csproj" />
+    <ProjectReference Include="../../StudentProjects/MagicNumberTrick/WebApi/Sep2026.MagicNumberTrick.WebApi.csproj" />
+    <ProjectReference Include="../../StudentProjects/PersonalityTest/WebApi/Sep2026.Thazineihlaing.PersonalityTest.Webapi.csproj" />
+    <ProjectReference Include="../../StudentProjects/MovieWatchlist/WebApi/Sep2026.Panyooneain_Movie Watchlist System.csproj" />
   </ItemGroup>
 </Project>

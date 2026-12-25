@@ -1,3 +1,17 @@
+# September 2026 .NET training
+
+- [Student projects](StudentProjects/README.md): one folder per system, with student ownership and original PR attribution.
+- [Homework exercises](Homework/README.md): standalone HTTP client and JavaScript exercises.
+- [Folder organization and project path map](docs/project-organization.md).
+- `tests/`: existing regression projects; their project references follow the reorganized systems.
+- `docs/`: repository documentation and audit history.
+
+Student projects and homework are indexed by the creation date of the earliest student PR. Maintainer fixes and repair PRs do not replace the original student's attribution.
+
+Training samples (`Sep2026.ConsoleApp*`, `Sep2026.AtmConsoleApp`, `Sep2026.WebApi`, `Sep2026.WinFormsApp`, `Sep2026.HttpClientSample`, `Sep2026.ProjectIdea*`, and `Html`) retain their existing locations and names. They are kept separate from student submissions. `Sep2026.slnx` remains available with updated references; each student system also has its own solution where applicable.
+
+## Existing training notes
+
 ADO.NET 
 Dapper (Micro ORM)
 EFCore (ORM)
@@ -16,7 +30,7 @@ Dependency Injection
 dotnet ef dbcontext scaffold "Server=.;Database=Sep2026Db;Integrated Security=True;TrustServerCertificate=True;" Microsoft.EntityFrameworkCore.SqlServer --output-dir AppDbContextModels --context AppDbContext --no-onconfiguring --force
 Database samples use Windows integrated authentication by default. Set `ConnectionStrings__DefaultConnection` for ConsoleApp3, ConsoleApp4, and ProjectIdea1, or `ConnectionStrings__Sep2026Db` for RecipeAndPantryFinder, to supply an external connection string. The recipe API also requires `Spoonacular__ApiKey`; keep this in the environment or a secret store, not tracked configuration. Previously published credentials must be rotated by their owners.
 
-The Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi also requires `ConnectionStrings__DefaultConnection`. Supply it through the environment or a secret store with a least-privileged SQL login; do not put credentials in tracked configuration.
+The StudentProjects/SupermarketPos/Original/WebApi also requires `ConnectionStrings__DefaultConnection`. Supply it through the environment or a secret store with a least-privileged SQL login; do not put credentials in tracked configuration.
 
 ## Local training security boundary
 
@@ -32,7 +46,7 @@ Recipe requests send the external API key in the redacted `x-api-key` header, re
 
 Local recipe and ingredient CRUD remains at `/api/Recipe` and `/api/Ingredient`. The separate `/api/spoonacular` routes provide upstream recipe search (`?query=pasta&number=1`), recipe details (`/{id}`), ingredients (`/{id}/ingredients`), and pantry matching (`/pantry`). Search counts must be between 1 and 100. These routes require an externally supplied key and use HTTPS with a redacted `x-api-key` header.
 
-For local Development, save the key with .NET User Secrets for `Sep2026.SwanHtetSoe.RecipeAndPantryFinder`; its UserSecretsId identifies the store but contains no credential. Outside Development, configure `Spoonacular__ApiKey` through the environment or a secret provider. The base URL defaults to `https://api.spoonacular.com`. Mock coverage is included in `dotnet run --project tests/SecurityRegression`; that test does not call Spoonacular.
+For local Development, save the key with .NET User Secrets for `StudentProjects/RecipeAndPantryFinder/Original/WebApi`; its UserSecretsId identifies the store but contains no credential. Outside Development, configure `Spoonacular__ApiKey` through the environment or a secret provider. The base URL defaults to `https://api.spoonacular.com`. Mock coverage is included in `dotnet run --project tests/SecurityRegression`; that test does not call Spoonacular.
 
 The PersonalityTest context defaults to Windows authentication for local `Sept2026Db`; override it with `ConnectionStrings__PersonalityTestDb` rather than embedding database credentials.
 

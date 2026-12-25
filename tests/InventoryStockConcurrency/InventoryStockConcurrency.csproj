@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../MT.InventoryManagement.NLayer/MT.InventoryManagement.NLayer.Domain/MT.InventoryManagement.NLayer.Domain.csproj" />
+    <ProjectReference Include="../../StudentProjects/InventoryManagement/Domain/MT.InventoryManagement.NLayer.Domain.csproj" />
   </ItemGroup>
 </Project>

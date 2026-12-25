@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Database/Sep2026.ZodiacHoroscope.Database.csproj" />
+  <Project Path="WebApi/Sep2026.ZodiacHoroscopeWebApi.csproj" />
+</Solution>

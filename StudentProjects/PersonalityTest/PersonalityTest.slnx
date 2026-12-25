@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Database/Sep2026.Thazineihlaing.PersonalityTest.Database.csproj" />
+  <Project Path="WebApi/Sep2026.Thazineihlaing.PersonalityTest.Webapi.csproj" />
+</Solution>
