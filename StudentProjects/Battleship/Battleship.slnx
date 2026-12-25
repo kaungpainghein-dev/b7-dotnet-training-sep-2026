@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="WebApi/Sep2026.NanHsuThetPaing.Battleship.csproj" />
+  <Project Path="Database/Sep2026.NanHsuThetPaing.Battleship.Database.csproj" />
+</Solution>

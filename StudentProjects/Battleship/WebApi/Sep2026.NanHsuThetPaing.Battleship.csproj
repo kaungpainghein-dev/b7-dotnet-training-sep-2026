@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sep2026.NanHsuThetPaing.Battleship.Database\Sep2026.NanHsuThetPaing.Battleship.Database.csproj" />
+    <ProjectReference Include="..\Database\Sep2026.NanHsuThetPaing.Battleship.Database.csproj" />
   </ItemGroup>
 
 </Project>

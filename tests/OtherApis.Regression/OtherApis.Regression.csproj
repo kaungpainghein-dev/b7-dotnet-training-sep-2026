@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Sep2026.NanHsuThetPaing.Battleship/Sep2026.NanHsuThetPaing.Battleship/Sep2026.NanHsuThetPaing.Battleship.csproj" />
+    <ProjectReference Include="../../StudentProjects/Battleship/WebApi/Sep2026.NanHsuThetPaing.Battleship.csproj" />
     <ProjectReference Include="../../StudentProjects/ReaderClub/WebApi/Sep2026.WaiYanLin.ReaderClub.WebApi.csproj" />
     <ProjectReference Include="../../Sep2026.EaintMhueSan.ClinicPatientRecord/Sep2026.ClinicPatientRecord/Sep2026.ClinicPatientRecord.API.csproj" />
     <ProjectReference Include="../../Sep2026.ShweWuttHmone.MagicNumberTrick/Sep2026.MagicNumberTrick.WebApi/Sep2026.MagicNumberTrick.WebApi.csproj" />
