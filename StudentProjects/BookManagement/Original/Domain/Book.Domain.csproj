@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Book.DataAccess\Book.DataAccess.csproj" />
+    <ProjectReference Include="..\DataAccess\Book.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>
