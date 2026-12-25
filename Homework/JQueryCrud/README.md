@@ -6,6 +6,6 @@ First submission: [PR #42](https://github.com/sannlynnhtun-coding/b7-dotnet-trai
 
 | Folder | Project file |
 |---|---|
-| `.` | HTML/JavaScript exercise |
+| `.` | [crud.html](crud.html) |
 
 Project filenames, assemblies, namespaces, application source, configuration values, and database content retain their existing names and behavior. Only folder/solution organization, file references, and documentation are changed.

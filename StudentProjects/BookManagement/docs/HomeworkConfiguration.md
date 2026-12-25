@@ -2,7 +2,7 @@
 
 The Book API projects use ASP.NET Core configuration. Database credentials and loyalty API credentials must be configured locally, never committed.
 
-From either Book.Api directory, configure development secrets:
+From either homework variant's `WebApi` directory, configure development secrets:
 
 ```powershell
 dotnet user-secrets set "ConnectionStrings:DbConnection" "<your database connection string>"

@@ -1,3 +1,17 @@
+# September 2026 .NET training
+
+- [Student projects](StudentProjects/README.md): one folder per system, with student ownership and original PR attribution.
+- [Homework exercises](Homework/README.md): standalone HTTP client and JavaScript exercises.
+- [Folder organization and project path map](docs/project-organization.md).
+- `tests/`: existing regression projects; their project references follow the reorganized systems.
+- `docs/`: repository documentation and audit history.
+
+Student projects and homework are indexed by the creation date of the earliest student PR. Maintainer fixes and repair PRs do not replace the original student's attribution.
+
+Training samples (`Sep2026.ConsoleApp*`, `Sep2026.AtmConsoleApp`, `Sep2026.WebApi`, `Sep2026.WinFormsApp`, `Sep2026.HttpClientSample`, `Sep2026.ProjectIdea*`, and `Html`) retain their existing locations and names. They are kept separate from student submissions. `Sep2026.slnx` remains available with updated references; each student system also has its own solution where applicable.
+
+## Existing training notes
+
 ADO.NET 
 Dapper (Micro ORM)
 EFCore (ORM)

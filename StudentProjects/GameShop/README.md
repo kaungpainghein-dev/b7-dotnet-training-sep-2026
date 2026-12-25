@@ -18,9 +18,9 @@ Project filenames, assemblies, namespaces, application source, configuration val
 
 # Game Shop configuration
 
-Open `Sep2026.GameShop.Api/Sep2026.GameShop.slnx` for the standalone solution.
+Open `GameShop.slnx` for the standalone solution.
 
-Database and loyalty credentials are supplied through ASP.NET Core configuration. From the `Sep2026.GameShop.Api` directory, set development secrets:
+Database and loyalty credentials are supplied through ASP.NET Core configuration. From the `WebApi` directory, set development secrets:
 
 ```powershell
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<your database connection string>"

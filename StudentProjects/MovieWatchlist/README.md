@@ -8,6 +8,6 @@ Open [MovieWatchlist.slnx](MovieWatchlist.slnx).
 
 | Folder | Project file |
 |---|---|
-| `WebApi` | [Sep2026.Panyooneain_Movie Watchlist System.csproj](WebApi/Sep2026.Panyooneain_Movie Watchlist System.csproj) |
+| `WebApi` | [Sep2026.Panyooneain_Movie Watchlist System.csproj](<WebApi/Sep2026.Panyooneain_Movie Watchlist System.csproj>) |
 
 Project filenames, assemblies, namespaces, application source, configuration values, and database content retain their existing names and behavior. Only folder/solution organization, file references, and documentation are changed.
