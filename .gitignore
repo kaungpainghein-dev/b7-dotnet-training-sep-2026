@@ -368,4 +368,4 @@ FodyWeavers.xsd
 .vscode-test/
 
 # Stray empty CLI output
-/Sep2026.Thazineihlaing.PersonalityTest.Database/dotnet
+/StudentProjects/PersonalityTest/Database/dotnet
