@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sep2026.GameShop.Database\Sep2026.GameShop.Database.csproj" />
+    <ProjectReference Include="..\Database\Sep2026.GameShop.Database.csproj" />
   </ItemGroup>
 
   <ItemGroup>

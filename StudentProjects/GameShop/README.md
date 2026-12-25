@@ -1,3 +1,21 @@
+# GameShop
+
+First student contributor: **Kaung Paing Hein** ([kaungpainghein-dev](https://github.com/kaungpainghein-dev)).
+
+First submission: [PR #8](https://github.com/sannlynnhtun-coding/b7-dotnet-training-sep-2026/pull/8), created **2026-11-14T08:50:13Z** (UTC). Attribution follows the earliest student PR creation date, including submissions later replaced by repair PRs; maintainer repair commits do not replace student authorship.
+
+Open [GameShop.slnx](GameShop.slnx).
+
+| Folder | Project file |
+|---|---|
+| `Database` | [Sep2026.GameShop.Database.csproj](Database/Sep2026.GameShop.Database.csproj) |
+| `Domain` | [Sep2026.GameShop.Domain.csproj](Domain/Sep2026.GameShop.Domain.csproj) |
+| `WebApi` | [Sep2026.GameShop.Api.csproj](WebApi/Sep2026.GameShop.Api.csproj) |
+
+Project filenames, assemblies, namespaces, application source, configuration values, and database content retain their existing names and behavior. Only folder/solution organization, file references, and documentation are changed.
+
+## Existing project documentation
+
 # Game Shop configuration
 
 Open `Sep2026.GameShop.Api/Sep2026.GameShop.slnx` for the standalone solution.

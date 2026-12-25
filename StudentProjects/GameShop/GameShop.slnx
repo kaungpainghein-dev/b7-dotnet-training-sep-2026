@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Database/Sep2026.GameShop.Database.csproj" />
+  <Project Path="Domain/Sep2026.GameShop.Domain.csproj" />
+  <Project Path="WebApi/Sep2026.GameShop.Api.csproj" />
+</Solution>
