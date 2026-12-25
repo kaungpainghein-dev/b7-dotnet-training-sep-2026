@@ -12,7 +12,7 @@ Open [InventoryManagement.slnx](InventoryManagement.slnx).
 |---|---|
 | `DataAccess` | [MT.InventoryManagement.NLayer.DataAccess.csproj](DataAccess/MT.InventoryManagement.NLayer.DataAccess.csproj) |
 | `Domain` | [MT.InventoryManagement.NLayer.Domain.csproj](Domain/MT.InventoryManagement.NLayer.Domain.csproj) |
-| `MyanmarMonthsHttpClientFactory` | [MyanmarMonthsHttpClientFactory.csproj](MyanmarMonthsHttpClientFactory/MyanmarMonthsHttpClientFactory.csproj) |
+| `MyanmarMonthsHttpClientFactory` | [MyanmarMonthsHttpClientFactory.csproj](../../Homework/MyanmarMonthsHttpClientFactory/MyanmarMonthsHttpClientFactory.csproj) |
 | `WebApi` | [MT.InventoryManagement.NLayer.csproj](WebApi/MT.InventoryManagement.NLayer.csproj) |
 
 Project filenames, assemblies, namespaces, application source, configuration values, and database content retain their existing names and behavior. Only folder/solution organization, file references, and documentation are changed.
