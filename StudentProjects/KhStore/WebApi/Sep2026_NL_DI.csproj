@@ -12,8 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sep2026_NL_DI.DataAccess\Sep2026_NL_DI.DataAccess.csproj" />
-    <ProjectReference Include="..\Sep2026_NL_DI.Domain\Sep2026_NL_DI.Domain.csproj" />
+    <ProjectReference Include="..\DataAccess\Sep2026_NL_DI.DataAccess.csproj" />
+    <ProjectReference Include="..\Domain\Sep2026_NL_DI.Domain.csproj" />
   </ItemGroup>
 
 </Project>
