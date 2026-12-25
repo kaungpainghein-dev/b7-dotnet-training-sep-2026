@@ -11,11 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Sep2026.MyanmarHistory.App/Sep2026.MyanmarHistory.App.csproj" />
+    <ProjectReference Include="../App/Sep2026.MyanmarHistory.App.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers/" />
+    <Folder Include="Controllers" />
   </ItemGroup>
 
 </Project>
