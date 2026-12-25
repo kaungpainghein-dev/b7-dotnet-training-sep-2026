@@ -3,15 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryConsoleApp", "Sep2026.MartInventoryConsoleApp\Sep2026.MartInventoryConsoleApp.csproj", "{DBA48DCD-F78B-4A20-AA31-EB66571E4C90}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryConsoleApp", "ConsoleApp\Sep2026.MartInventoryConsoleApp.csproj", "{DBA48DCD-F78B-4A20-AA31-EB66571E4C90}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryConsoleApp2", "Sep2026.MartInventoryConsoleApp2\Sep2026.MartInventoryConsoleApp2.csproj", "{7CDD5221-BC68-4146-BDF1-0ED8D87C9A28}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryConsoleApp2", "ConsoleApp2\Sep2026.MartInventoryConsoleApp2.csproj", "{7CDD5221-BC68-4146-BDF1-0ED8D87C9A28}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryConsoleApp3.Database", "Sep2026.MartInventoryConsoleApp3.Database\Sep2026.MartInventoryConsoleApp3.Database.csproj", "{F870441C-CCA5-4F7F-98FE-7E05CFA4AA93}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryConsoleApp3.Database", "Database\Sep2026.MartInventoryConsoleApp3.Database.csproj", "{F870441C-CCA5-4F7F-98FE-7E05CFA4AA93}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryConsoleApp3", "Sep2026.MartInventoryConsoleApp3\Sep2026.MartInventoryConsoleApp3.csproj", "{6401246E-30B2-488B-A763-71C2F03CAC30}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryConsoleApp3", "ConsoleApp3\Sep2026.MartInventoryConsoleApp3.csproj", "{6401246E-30B2-488B-A763-71C2F03CAC30}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryWebApi", "Sep2026.MartInventoryWebApi\Sep2026.MartInventoryWebApi.csproj", "{3354B9BE-CC8E-4FC5-B6E4-320B2E7EF819}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sep2026.MartInventoryWebApi", "WebApi\Sep2026.MartInventoryWebApi.csproj", "{3354B9BE-CC8E-4FC5-B6E4-320B2E7EF819}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

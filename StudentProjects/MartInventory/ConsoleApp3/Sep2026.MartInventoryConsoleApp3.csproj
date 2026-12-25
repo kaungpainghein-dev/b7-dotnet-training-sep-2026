@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Sep2026.MartInventoryConsoleApp3.Database/Sep2026.MartInventoryConsoleApp3.Database.csproj" />
+    <ProjectReference Include="../Database/Sep2026.MartInventoryConsoleApp3.Database.csproj" />
   </ItemGroup>
 
 </Project>
