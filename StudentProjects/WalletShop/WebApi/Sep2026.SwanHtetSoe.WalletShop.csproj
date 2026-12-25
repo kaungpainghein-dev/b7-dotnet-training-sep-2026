@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sep2026.SwanHtetSoe.WalletShop.Domain\Sep2026.SwanHtetSoe.WalletShop.Domain.csproj" />
+    <ProjectReference Include="..\Domain\Sep2026.SwanHtetSoe.WalletShop.Domain.csproj" />
   </ItemGroup>
 
 </Project>
