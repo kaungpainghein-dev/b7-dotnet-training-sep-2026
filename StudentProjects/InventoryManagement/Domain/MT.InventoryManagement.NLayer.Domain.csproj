@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MT.InventoryManagement.NLayer.DataAccess\MT.InventoryManagement.NLayer.DataAccess.csproj" />
+    <ProjectReference Include="..\DataAccess\MT.InventoryManagement.NLayer.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

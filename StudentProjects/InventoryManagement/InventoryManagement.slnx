@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="DataAccess/MT.InventoryManagement.NLayer.DataAccess.csproj" />
+  <Project Path="Domain/MT.InventoryManagement.NLayer.Domain.csproj" />
+  <Project Path="WebApi/MT.InventoryManagement.NLayer.csproj" />
+</Solution>

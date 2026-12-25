@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MT.InventoryManagement.NLayer.Domain\MT.InventoryManagement.NLayer.Domain.csproj" />
+    <ProjectReference Include="..\Domain\MT.InventoryManagement.NLayer.Domain.csproj" />
   </ItemGroup>
 
 </Project>
