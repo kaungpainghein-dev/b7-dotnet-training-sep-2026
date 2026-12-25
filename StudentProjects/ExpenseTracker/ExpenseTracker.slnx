@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ConsoleApp/Sep2026.AyeChan.ExpenseTracker.ConsoleApp.csproj" />
+  <Project Path="Database/Sep2026.AyeChan.ExpenseTracker.Database.csproj" />
+  <Project Path="WebApi/Sep2026.AyeChan.ExpenseTracker.WebApi.csproj" />
+</Solution>
