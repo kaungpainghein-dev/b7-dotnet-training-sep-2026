@@ -7,7 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess\HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess.csproj" />
+      <ProjectReference Include="..\DataAccess\HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess.csproj" />
     </ItemGroup>
 
 </Project>

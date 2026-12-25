@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi/Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi.csproj" />
+    <ProjectReference Include="../../StudentProjects/SupermarketPos/Original/WebApi/Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi.csproj" />
   </ItemGroup>
 </Project>
