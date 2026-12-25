@@ -32,7 +32,7 @@ Recipe requests send the external API key in the redacted `x-api-key` header, re
 
 Local recipe and ingredient CRUD remains at `/api/Recipe` and `/api/Ingredient`. The separate `/api/spoonacular` routes provide upstream recipe search (`?query=pasta&number=1`), recipe details (`/{id}`), ingredients (`/{id}/ingredients`), and pantry matching (`/pantry`). Search counts must be between 1 and 100. These routes require an externally supplied key and use HTTPS with a redacted `x-api-key` header.
 
-For local Development, save the key with .NET User Secrets for `Sep2026.SwanHtetSoe.RecipeAndPantryFinder`; its UserSecretsId identifies the store but contains no credential. Outside Development, configure `Spoonacular__ApiKey` through the environment or a secret provider. The base URL defaults to `https://api.spoonacular.com`. Mock coverage is included in `dotnet run --project tests/SecurityRegression`; that test does not call Spoonacular.
+For local Development, save the key with .NET User Secrets for `StudentProjects/RecipeAndPantryFinder/Original/WebApi`; its UserSecretsId identifies the store but contains no credential. Outside Development, configure `Spoonacular__ApiKey` through the environment or a secret provider. The base URL defaults to `https://api.spoonacular.com`. Mock coverage is included in `dotnet run --project tests/SecurityRegression`; that test does not call Spoonacular.
 
 The PersonalityTest context defaults to Windows authentication for local `Sept2026Db`; override it with `ConnectionStrings__PersonalityTestDb` rather than embedding database credentials.
 

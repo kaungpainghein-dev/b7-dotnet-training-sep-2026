@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sep2026.SwanHtetSoe.RecipeAndPantryFinder.NLayerTech.Database\Sep2026.SwanHtetSoe.RecipeAndPantryFinder.NLayerTech.Database.csproj" />
+    <ProjectReference Include="..\Database\Sep2026.SwanHtetSoe.RecipeAndPantryFinder.NLayerTech.Database.csproj" />
   </ItemGroup>
 
 </Project>
