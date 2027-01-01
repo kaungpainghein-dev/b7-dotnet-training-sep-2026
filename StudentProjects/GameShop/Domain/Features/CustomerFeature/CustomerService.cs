@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Features.BookingFeature;
 using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Utils;
+using Sep2026.GameShop.Domain.Shared.Utils;
 
 namespace Sep2026.GameShop.Domain.Features.CustomerFeature;
 

@@ -4,8 +4,8 @@ using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Features.CustomerFeature;
 using Sep2026.GameShop.Domain.Features.LoyaltyPointFeature;
 using Sep2026.GameShop.Domain.Models;
+using Sep2026.GameShop.Domain.Shared.Utils;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
-using Sep2026.GameShop.Domain.Utils;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -261,7 +261,7 @@ public class GameSessionService : IGameSessionService
         #endregion
 
         #region call point system service to reward point for this customer
-        var processEventRequest = new PointSystemModel.CustomProcessEventRequest
+        var processEventRequest = new CustomAddPointRequest
         {
             CustomerId = createRequest.CustomerId.Value,
             CustomerAmount = totalAmount,
@@ -269,9 +269,9 @@ public class GameSessionService : IGameSessionService
             ReferenceId = $"game-session-{newGameSession.Id}"
         };
 
-        string loyaltyPointMessage = await _pointSystemService.ExecuteProcessEventAsync(processEventRequest);
+        string loyaltyMessage = await _pointSystemService.AddPointAsync(processEventRequest);
         #endregion
-        var response = ModelConverter.ToGameSessionResponseWithMessage(newGameSession, loyaltyPointMessage);
+        var response = ModelConverter.ToGameSessionResponseWithMessage(newGameSession, loyaltyMessage);
         return response;
 
     }

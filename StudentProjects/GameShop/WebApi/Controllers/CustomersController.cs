@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Sep2026.GameShop.Domain;
+using Sep2026.GameShop.Domain.Features;
 using Sep2026.GameShop.Domain.Features.CustomerFeature;
 using Sep2026.GameShop.Domain.Models;
 

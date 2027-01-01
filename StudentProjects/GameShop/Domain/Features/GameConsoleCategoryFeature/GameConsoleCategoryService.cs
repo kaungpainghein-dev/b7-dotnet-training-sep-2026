@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Utils;
+using Sep2026.GameShop.Domain.Shared.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;

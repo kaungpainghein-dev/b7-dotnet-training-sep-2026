@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
+using Sep2026.GameShop.Domain.Shared.Utils;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
-using Sep2026.GameShop.Domain.Utils;
 
 namespace Sep2026.GameShop.Domain.Features.LoyaltyPointFeature;
 
@@ -17,26 +17,25 @@ public class PointSystemService : IPointSystemService
         _db = db;
     }
 
-    public Task<List<PointSystemModel.RewardResponse>> GetRewardsAsync()
+    public Task<List<ViewRewardsResponse>> ViewRewardsAsync()
     {
-        return _client.GetRewardsAsync();
+        return _client.ExecuteAsync<string,List<ViewRewardsResponse>>(PointSystemEndpoints.ViewRewards, null)!;
     }
 
 
-    public Task<PointSystemModel.AccountLookUpResponse> GetAccountLookUpAsync(int customerId)
+    public Task<ViewBalanceResponse> ViewBalanceAsync(int customerId)
     {
-        return _client.GetAccountLookUpAsync($"customer-{customerId}");
+        return _client.ExecuteAsync<string, ViewBalanceResponse>(PointSystemEndpoints.ViewBalance, $"customer-{customerId}")!;
     }
 
 
-    public Task<bool> ExecuteClaimRewardAsync(PointSystemModel.CustomClaimRewardRequest request)
+    public Task<PointSystemResponse> ClaimRewardAsync(CustomClaimRewardRequest request)
     {
         var claimRewardRequest = ModelConverter.ToClaimRewardRequest(request);
-        return _client.PostClaimRewardAsync(claimRewardRequest);
+        return _client.ExecuteAsync<ClaimRewardRequest, PointSystemResponse>(PointSystemEndpoints.ClaimRewards, claimRewardRequest)!;
     }
 
-
-    public async Task<string> ExecuteProcessEventAsync(PointSystemModel.CustomProcessEventRequest request)
+    public async Task<string> AddPointAsync(CustomAddPointRequest request)
     {
         try
         {
@@ -47,7 +46,7 @@ public class PointSystemService : IPointSystemService
             if (request.CustomerAmount < 0 || request.CustomerAmount > int.MaxValue)
                 return "Loyalty points could not be awarded: amount exceeds the point service limit.";
 
-            var processEventRequest = new PointSystemModel.ProcessEventRequest
+            var processEventRequest = new AddPointRequest
             {
                 CustomerAmount = Convert.ToInt32(request.CustomerAmount),
                 ExternalUserId = $"customer-{customer.Id}",
@@ -58,7 +57,7 @@ public class PointSystemService : IPointSystemService
                 ReferenceId = request.ReferenceId
             };
 
-            var result = await _client.PostProcessEventAsync(processEventRequest);
+            var result = await _client.ExecuteAsync<AddPointRequest,AddPointResponse>(PointSystemEndpoints.AddPoint, processEventRequest);
             return $"Points Received.Total point : {result.CurrentBalance} points";
         }
         catch (PointSystemServiceException ex)

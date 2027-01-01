@@ -1,13 +1,12 @@
-using Sep2026.GameShop.Domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Sep2026.GameShop.Domain.Models;
-using Sep2026.GameShop.Domain.Utils;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
 using Sep2026.GameShop.Domain.Features.GameFeature;
 using Sep2026.GameShop.Domain.Features.GameConsoleFeature;
+using Sep2026.GameShop.Domain.Features;
 
 namespace Sep2026.GameShop.Api.Controllers
 {

@@ -1,8 +1,8 @@
-using Sep2026.GameShop.Domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Sep2026.GameShop.Domain.Models;
 using Sep2026.GameShop.Domain.Features.BookingFeature;
+using Sep2026.GameShop.Domain.Features;
 
 namespace Sep2026.GameShop.Api.Controllers
 {

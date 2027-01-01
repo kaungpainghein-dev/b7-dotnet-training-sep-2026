@@ -1,3 +1,4 @@
+using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
@@ -25,7 +26,7 @@ namespace Sep2026.GameShop.Domain.Models
             public bool IsDeleted { get; set; }
         }
 
-        public class ReponseWithMessage : Response
+        public class ReponseWithPointMessage : Response
         {
             [JsonPropertyOrder(0)]
             public string? LoyaltyPointMessage { get; set; } = "";

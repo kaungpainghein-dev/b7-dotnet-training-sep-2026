@@ -4,8 +4,8 @@ namespace Sep2026.GameShop.Domain.Features.LoyaltyPointFeature;
 
 public interface IPointSystemService
 {
-    Task<PointSystemModel.AccountLookUpResponse> GetAccountLookUpAsync(int customerId);
-    Task<List<PointSystemModel.RewardResponse>> GetRewardsAsync();
-    Task<bool> ExecuteClaimRewardAsync(PointSystemModel.CustomClaimRewardRequest request);
-    Task<string> ExecuteProcessEventAsync(PointSystemModel.CustomProcessEventRequest request);
+    Task<ViewBalanceResponse> ViewBalanceAsync(int customerId);
+    Task<List<ViewRewardsResponse>> ViewRewardsAsync();
+    Task<PointSystemResponse> ClaimRewardAsync(CustomClaimRewardRequest request);
+    Task<string> AddPointAsync(CustomAddPointRequest request);
 }
