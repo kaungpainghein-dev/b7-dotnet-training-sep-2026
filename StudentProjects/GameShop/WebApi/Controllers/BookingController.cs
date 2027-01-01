@@ -57,7 +57,7 @@ namespace Sep2026.GameShop.Api.Controllers
 
         //create booking
         [HttpPost]
-        public async Task<IActionResult> CreateBooking(BookingModel.CreateRequest createRequest)
+        public async Task<IActionResult> CreateBooking(CreateBookingRequest createRequest)
         {
             try
             {
@@ -72,7 +72,7 @@ namespace Sep2026.GameShop.Api.Controllers
 
         //update booking
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateBooking(int id, BookingModel.UpdateRequest updateRequest)
+        public async Task<IActionResult> UpdateBooking(int id, UpdateBookingRequest updateRequest)
         {
             try
             {

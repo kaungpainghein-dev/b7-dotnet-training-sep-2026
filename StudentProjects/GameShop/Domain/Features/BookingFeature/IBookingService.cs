@@ -4,11 +4,11 @@ namespace Sep2026.GameShop.Domain.Features.BookingFeature
 {
     public interface IBookingService
     {
-        Task<BookingModel.Response> CreateBookingAsync(BookingModel.CreateRequest createRequest);
+        Task<BookingResponse> CreateBookingAsync(CreateBookingRequest createRequest);
         Task<bool> DeleteBookingAsync(int id, bool isHardDelete = false);
-        Task<List<BookingModel.Response>> GetAllBookingsAsync();
-        Task<BookingModel.Response> GetBookingByIdAsync(int id);
-        Task<BookingModel.Response> UpdateBookingAsync(int id, BookingModel.UpdateRequest updateRequest);
-        Task<BookingModel.OverlapResponse> GetOverlapAsync(DateTime? reqStartTime, DateTime? reqEndTime);
+        Task<List<BookingResponse>> GetAllBookingsAsync();
+        Task<BookingResponse> GetBookingByIdAsync(int id);
+        Task<BookingResponse> UpdateBookingAsync(int id, UpdateBookingRequest updateRequest);
+        Task<BookingOverlapResponse> GetOverlapAsync(DateTime? reqStartTime, DateTime? reqEndTime);
     }
 }

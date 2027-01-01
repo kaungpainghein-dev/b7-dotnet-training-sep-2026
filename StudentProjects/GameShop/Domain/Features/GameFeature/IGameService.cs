@@ -10,10 +10,10 @@ namespace Sep2026.GameShop.Domain.Features.GameFeature
 {
     public interface IGameService
     {
-        Task<List<GamesModel.Response>> GetAllGamesAsync();
-        Task<GamesModel.Response> GetGameByIdAsync(int id);
-        Task<GamesModel.Response> CreateGameAsync(GamesModel.CreateRequest createRequest);
-        Task<GamesModel.Response> UpdateGameAsync(int id, GamesModel.UpdateRequest updateRequest);
+        Task<List<GameResponse>> GetAllGamesAsync();
+        Task<GameResponse> GetGameByIdAsync(int id);
+        Task<GameResponse> CreateGameAsync(CreateGameRequest createRequest);
+        Task<GameResponse> UpdateGameAsync(int id, UpdateGameRequest updateRequest);
         Task<bool> DeleteGameAsync(int id, bool isHardDelete = false);
     }
 }

@@ -39,7 +39,7 @@ namespace Sep2026.GameShop.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateGameSession(GameSessionModel.CreateRequest createRequest)
+        public async Task<IActionResult> CreateGameSession(CreateGameSessionRequest createRequest)
         {
             try
             {
@@ -53,7 +53,7 @@ namespace Sep2026.GameShop.Api.Controllers
             }
         }
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateGameSession(int id, GameSessionModel.UpdateRequest updateRequest)
+        public async Task<IActionResult> UpdateGameSession(int id, UpdateGameSessionRequest updateRequest)
         {
             try
             {

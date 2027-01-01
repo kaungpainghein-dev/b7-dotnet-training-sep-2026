@@ -23,7 +23,7 @@ namespace Sep2026.GameShop.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllGames()
         {
-            List<GamesModel.Response> response = await _gameService.GetAllGamesAsync();
+            List<GameResponse> response = await _gameService.GetAllGamesAsync();
             return Ok(response);
         }
 
@@ -33,7 +33,7 @@ namespace Sep2026.GameShop.Api.Controllers
         {
             try
             {
-                GamesModel.Response response = await _gameService.GetGameByIdAsync(id);
+                GameResponse response = await _gameService.GetGameByIdAsync(id);
                 return Ok(response);
             }
             catch (GameShopServiceException ex)
@@ -44,7 +44,7 @@ namespace Sep2026.GameShop.Api.Controllers
 
         // POST create game
         [HttpPost]
-        public async Task<IActionResult> CreateGame(GamesModel.CreateRequest createRequest)
+        public async Task<IActionResult> CreateGame(CreateGameRequest createRequest)
         {
             try {
                 var response = await _gameService.CreateGameAsync(createRequest);
@@ -59,7 +59,7 @@ namespace Sep2026.GameShop.Api.Controllers
 
         // PATCH update game
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateGame(int id, GamesModel.UpdateRequest updateRequest)
+        public async Task<IActionResult> UpdateGame(int id, UpdateGameRequest updateRequest)
         {
             try
             {

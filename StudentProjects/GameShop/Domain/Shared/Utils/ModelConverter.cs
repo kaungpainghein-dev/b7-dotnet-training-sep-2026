@@ -7,9 +7,9 @@ namespace Sep2026.GameShop.Domain.Shared.Utils;
 
 public static class ModelConverter
 {
-    public static GameConsoleModel.Response ToGameConsoleResponse(GameConsole gameConsole)
+    public static GameConsoleResponse ToGameConsoleResponse(GameConsole gameConsole)
     {
-        return new GameConsoleModel.Response {
+        return new GameConsoleResponse {
             Id = gameConsole.Id,
             ConsoleNumber = gameConsole.ConsoleNumber,
             CategoryId = gameConsole.CategoryId,
@@ -18,9 +18,9 @@ public static class ModelConverter
         };
     }
 
-    public static ConsoleCategoryModel.Response ToConsoleCategoryResponse(ConsoleCategory category)
+    public static ConsoleCategoryResponse ToConsoleCategoryResponse(ConsoleCategory category)
     {
-        return new ConsoleCategoryModel.Response
+        return new ConsoleCategoryResponse
         {
             Id = category.Id,
             Name = category.Name,
@@ -29,9 +29,9 @@ public static class ModelConverter
         };
     }
 
-    public static GamesModel.Response ToGameResponse(Game game)
+    public static GameResponse ToGameResponse(Game game)
     {
-        return new GamesModel.Response
+        return new GameResponse
         {
             Id = game.Id,
             Title = game.Title,
@@ -42,9 +42,9 @@ public static class ModelConverter
         };
     }
 
-    public static CustomerModel.Response ToCustomerResponse(Customer customer)
+    public static CustomerResponse ToCustomerResponse(Customer customer)
     {
-        return new CustomerModel.Response
+        return new CustomerResponse
         {
             Id = customer.Id,
             CustomerName = customer.CustomerName,
@@ -53,10 +53,10 @@ public static class ModelConverter
             IsDeleted = customer.IsDeleted,
         };
     }
-    public static CustomerModel.BookingListResponse ToCustomerBookingListResponse(Customer customer ,List<Booking> bookingList)
+    public static CustomerBookingListResponse ToCustomerBookingListResponse(Customer customer ,List<Booking> bookingList)
     {
-        List<BookingModel.Response> bookingResponse = bookingList.Select(ToBookingResponse).ToList();
-        return new CustomerModel.BookingListResponse
+        List<BookingResponse> bookingResponse = bookingList.Select(ToBookingResponse).ToList();
+        return new CustomerBookingListResponse
         {
             Id = customer.Id,
             CustomerName = customer.CustomerName,
@@ -66,10 +66,10 @@ public static class ModelConverter
             bookingList = bookingResponse
         };
     }
-    public static CustomerModel.GameSessionListResponse ToCustomerGameSessionListResponse(Customer customer,List<GameSession> sessionList)
+    public static CustomerGameSessionListResponse ToCustomerGameSessionListResponse(Customer customer,List<GameSession> sessionList)
     {
-        List<GameSessionModel.Response> gameSessions = sessionList.Select(ToGameSessionResponse).ToList();
-        return new CustomerModel.GameSessionListResponse
+        List<GameSessionResponse> gameSessions = sessionList.Select(ToGameSessionResponse).ToList();
+        return new CustomerGameSessionListResponse
         {
             Id = customer.Id,
             CustomerName = customer.CustomerName,
@@ -81,9 +81,9 @@ public static class ModelConverter
 
     }
 
-    public static BookingModel.Response ToBookingResponse(Booking booking)
+    public static BookingResponse ToBookingResponse(Booking booking)
     {
-        return new BookingModel.Response
+        return new BookingResponse
         {
             Id = booking.Id,
             ConsoleId = booking.ConsoleId,
@@ -100,9 +100,9 @@ public static class ModelConverter
         };
     }
 
-    public static GameSessionModel.Response ToGameSessionResponse(this GameSession session)
+    public static GameSessionResponse ToGameSessionResponse(this GameSession session)
     {
-        return new GameSessionModel.Response
+        return new GameSessionResponse
         {
             Id = session.Id,
             BookingId = session.BookingId,
@@ -120,9 +120,9 @@ public static class ModelConverter
             IsDeleted = session.IsDeleted,
         };
     }
-    public static GameSessionModel.Response ToGameSessionResponseWithMessage(GameSession session,string pointSystemMessage)
+    public static GameSessionResponse ToGameSessionResponseWithMessage(GameSession session,string pointSystemMessage)
     {
-        return new GameSessionModel.ReponseWithPointMessage
+        return new GameSessionResponseWithPointMessage
         {
             Id = session.Id,
             LoyaltyPointMessage = pointSystemMessage,

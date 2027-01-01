@@ -28,7 +28,7 @@ namespace Sep2026.GameShop.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> AllGameConsoles()
         {
-            List<GameConsoleModel.Response> gameConsoles = await _gameConsoleService.GetallGameConsolesAsync();
+            List<GameConsoleResponse> gameConsoles = await _gameConsoleService.GetallGameConsolesAsync();
             if (gameConsoles.Count == 0)
             {
                 return NoContent();
@@ -43,7 +43,7 @@ namespace Sep2026.GameShop.Api.Controllers
         {
             try
             {
-                GameConsoleModel.Response gameConsole = await _gameConsoleService.GetGameConsoleByIdAsync(id);
+                GameConsoleResponse gameConsole = await _gameConsoleService.GetGameConsoleByIdAsync(id);
                 return Ok(gameConsole);
             }
             catch (GameShopServiceException ex)
@@ -53,11 +53,11 @@ namespace Sep2026.GameShop.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateGameConsole(GameConsoleModel.CreateRequest createRequest)
+        public async Task<IActionResult> CreateGameConsole(CreateGameConsoleRequest createRequest)
         {
             try
             {
-                GameConsoleModel.Response response = await _gameConsoleService.CreateGameConsoleAsync(createRequest);
+                GameConsoleResponse response = await _gameConsoleService.CreateGameConsoleAsync(createRequest);
                 return Ok(response);
             }
             catch (GameShopServiceException ex)
@@ -69,11 +69,11 @@ namespace Sep2026.GameShop.Api.Controllers
 
         //update
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateGameConsole(int id , GameConsoleModel.UpdateRequest updateRequest)
+        public async Task<IActionResult> UpdateGameConsole(int id , UpdateGameConsoleRequest updateRequest)
         {
             try
             {
-                GameConsoleModel.Response response = await _gameConsoleService.UpdateGameConsoleAsync(id, updateRequest);
+                GameConsoleResponse response = await _gameConsoleService.UpdateGameConsoleAsync(id, updateRequest);
                 return Ok(response);
             }
             catch (GameShopServiceException ex)

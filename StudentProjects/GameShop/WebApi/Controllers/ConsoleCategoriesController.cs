@@ -40,7 +40,7 @@ namespace Sep2026.GameShop.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateConsoleCategory(ConsoleCategoryModel.CreateRequest createRequest)
+        public async Task<IActionResult> CreateConsoleCategory(CreateConsoleCategoryRequest createRequest)
         {
             try
             {
@@ -56,7 +56,7 @@ namespace Sep2026.GameShop.Api.Controllers
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateCategory(int id, ConsoleCategoryModel.UpdateRequest updateRequest)
+        public async Task<IActionResult> UpdateCategory(int id, UpdateConsoleCategoryRequest updateRequest)
         {
             try
             {
