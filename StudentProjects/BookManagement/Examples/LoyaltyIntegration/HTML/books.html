@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books - Focus Library</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#191613] text-[#ede6dc] min-h-screen p-6">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl px-6 py-4 mb-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-serif font-bold">Book Management</h1>
+                <p class="text-xs text-[#a89b8c]">Master Setup</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="authors.html"
+                    class="text-sm bg-[#2d2722] hover:bg-[#3a322b] border border-[#463c33] text-[#ede6dc] px-4 py-2 rounded-lg">
+                    Authors
+                </a>
+                <a href="index.html"
+                    class="text-sm bg-[#2d2722] hover:bg-[#3a322b] border border-[#463c33] text-[#ede6dc] px-4 py-2 rounded-lg">
+                    Home
+                </a>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label for="title" class="block text-sm text-[#d5c8b8] mb-2">Book Title</label>
+                    <input type="text" id="title" placeholder="Enter Book Title"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] placeholder-[#786c5e] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                </div>
+
+                <div>
+                    <label for="authorName" class="block text-sm text-[#d5c8b8] mb-2">Author</label>
+                    <select id="authorName"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                    </select>
+                </div>
+
+                <div>
+                    <label for="price" class="block text-sm text-[#d5c8b8] mb-2">Price</label>
+                    <input type="number" id="price" placeholder="e.g. 25000"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] placeholder-[#786c5e] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                </div>
+            </div>
+
+            <button type="button" id="btnSave"
+                class="bg-[#6b4c35] hover:bg-[#7c583c] text-[#ede6dc] font-medium px-5 py-2 rounded-lg">
+                Save
+            </button>
+        </div>
+
+        <!-- Table Card -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-[#2b2520] text-[#d5c8b8] text-sm border-b border-[#383028]">
+                        <th class="px-4 py-3">Action</th>
+                        <th class="px-4 py-3">No.</th>
+                        <th class="px-4 py-3">Title</th>
+                        <th class="px-4 py-3">Author</th>
+                        <th class="px-4 py-3">Price</th>
+                    </tr>
+                </thead>
+                <tbody id="tbDataTable" class="divide-y divide-[#302922]"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+
+    <script>
+        const _tableName = "books";
+        let editIndex = null;
+
+        loadAuthorsDropdown();
+        loadData();
+
+        function loadAuthorsDropdown() {
+            let authors = [];
+            let existingAuthors = localStorage.getItem("authors");
+            if (existingAuthors != null) {
+                authors = JSON.parse(existingAuthors);
+            }
+
+            $('#authorName').html('<option value="">-- Select Author --</option>');
+            for (let i = 0; i < authors.length; i++) {
+                const author = authors[i];
+                $('#authorName').append(`<option value="${author.authorName}">${author.authorName}</option>`);
+            }
+        }
+
+        $('#btnSave').click(function () {
+            if (editIndex == null) {
+                // save
+                const _title = $('#title').val();
+                const _authorName = $('#authorName').val();
+                const _price = $('#price').val();
+
+                let books = getBooks();
+
+                let newBook = {
+                    title: _title,
+                    authorName: _authorName,
+                    price: _price
+                }
+
+                books.push(newBook);
+
+                let jsonStr = JSON.stringify(books);
+                localStorage.setItem(_tableName, jsonStr);
+            } else {
+                // update
+                const _title = $('#title').val();
+                const _authorName = $('#authorName').val();
+                const _price = $('#price').val();
+
+                let updateBook = {
+                    title: _title,
+                    authorName: _authorName,
+                    price: _price
+                }
+
+                let books = getBooks();
+                books[editIndex] = updateBook;
+
+                let jsonStr = JSON.stringify(books);
+                localStorage.setItem(_tableName, jsonStr);
+
+                editIndex = null;
+            }
+
+            $('#title').val("");
+            $('#authorName').val("");
+            $('#price').val("");
+
+            loadData();
+        })
+
+        function loadData() {
+            let books = getBooks();
+
+            $('#tbDataTable').html("");
+
+            for (let i = 0; i < books.length; i++) {
+                const book = books[i];
+                console.log({ book });
+
+                let trRow = `
+                            <tr class="hover:bg-[#2a241f]">
+                                <td class="px-4 py-3">
+                                    <button type="button" class="bg-[#6b4c35] hover:bg-[#7c583c] text-[#ede6dc] text-xs px-3 py-1 rounded mr-1" onclick="editBook(${i})">
+                                        Edit
+                                    </button>
+                                    <button type="button" class="bg-[#7b3b34] hover:bg-[#8e463e] text-[#ede6dc] text-xs px-3 py-1 rounded" onclick="deleteBook(${i})">
+                                        Delete
+                                    </button>
+                                </td>
+                                <td class="px-4 py-3 text-[#a89b8c]">${i + 1}</td>
+                                <td class="px-4 py-3">${book.title}</td>
+                                <td class="px-4 py-3 text-[#d5c8b8]">${book.authorName}</td>
+                                <td class="px-4 py-3">${book.price}</td>
+                            </tr>`;
+
+                $('#tbDataTable').append(trRow);
+            }
+        }
+
+        function getBooks() {
+            let books = [];
+
+            let existingBooks = localStorage.getItem(_tableName);
+            if (existingBooks != null) {
+                books = JSON.parse(existingBooks);
+            }
+
+            return books;
+        }
+
+        function editBook(index) {
+            let books = getBooks();
+            let book = books[index];
+
+            $('#title').val(book.title);
+            $('#authorName').val(book.authorName);
+            $('#price').val(book.price);
+
+            editIndex = index;
+        }
+
+        function deleteBook(index) {
+            let isDelete = confirm("are your sure want to delete?");
+            if (!isDelete) {
+                return;
+            }
+
+            let books = getBooks();
+            books.splice(index, 1);
+
+            let jsonStr = JSON.stringify(books);
+            localStorage.setItem(_tableName, jsonStr);
+
+            loadData();
+        }
+    </script>
+</body>
+
+</html>

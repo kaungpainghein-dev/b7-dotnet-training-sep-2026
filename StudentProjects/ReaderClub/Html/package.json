@@ -1,0 +1,15 @@
+{
+  "name": "readerclub-web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "css:watch": "npx @tailwindcss/cli -i ./css/input.css -o ./css/output.css --watch",
+    "css:build": "npx @tailwindcss/cli -i ./css/input.css -o ./css/output.css --minify",
+    "postinstall": "node scripts/copy-jquery.js"
+  },
+  "dependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "jquery": "4.1.0",
+    "tailwindcss": "^4.0.0"
+  }
+}

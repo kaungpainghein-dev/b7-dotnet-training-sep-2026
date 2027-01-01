@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pearl: #FAF9F4;
+  --color-forest: #234B35;
+  --color-body: #26332A;
+  --color-leaf: #82B887;
+  --color-icon: #356B45;
+  --color-line: #D8E7D7;
+  --color-muted: #68766B;
+}
+
+html { scroll-behavior: smooth; }
+body { background: #FAF9F4; color: #26332A; }

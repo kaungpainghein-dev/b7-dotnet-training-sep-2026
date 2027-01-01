@@ -4,67 +4,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Users</title>
+    <title>Customers — WalletShop</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        leather: {
+                            50:  '#fdf8f3',
+                            100: '#f5e9d9',
+                            200: '#ead0b0',
+                            300: '#d9a97a',
+                            400: '#c47d45',
+                            500: '#a85d2a',
+                            600: '#7b3f00',
+                            700: '#5c2e00',
+                            800: '#3d1e00',
+                            900: '#1f0f00',
+                        },
+                        cream: '#fdf6ed',
+                        gold:  '#c4973a',
+                    },
+                    fontFamily: { serif: ['"Georgia"', 'serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/theme.css">
 </head>
 
-<body class="p-4">
+<body class="bg-cream text-leather-800 min-h-screen flex flex-col">
 
-    <!-- User create/edit form -->
-    <label class="form-label mb-2">Full Name</label>
-    <input type="text" class="border px-2 py-1 mb-2 block" id="fullName" placeholder="Enter full name">
+    <!-- Top bar -->
+    <div class="bg-leather-700 text-leather-100 text-center text-xs py-1.5 tracking-widest uppercase">
+        Free Shipping on All Orders &nbsp;•&nbsp; Premium Leather Wallets &nbsp;•&nbsp; Crafted to Last
+    </div>
 
-    <label class="form-label mb-2">Mobile</label>
-    <input type="text" class="border px-2 py-1 mb-2 block" id="mobile" placeholder="Enter mobile">
+    <!-- Navigation -->
+    <nav class="bg-cream border-b border-leather-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3">
+                <img src="images/logo.jpg" alt="WalletShop Logo" class="w-10 h-10 object-contain rounded-sm">
+                <div>
+                    <div class="text-leather-700 font-serif font-bold text-xl leading-none tracking-wide">WALLET</div>
+                    <div class="text-gold text-xs tracking-[0.3em] uppercase">— Shop —</div>
+                </div>
+            </a>
+            <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
+                <li><a href="index.html"   class="nav-link text-leather-700 hover:text-leather-600">Home</a></li>
+                <li><a href="wallets.html" class="nav-link text-leather-700 hover:text-leather-600">Wallets</a></li>
+                <li><a href="users.html"   class="nav-link text-leather-600 font-bold border-b-2 border-gold pb-0.5">Customers</a></li>
+                <li><a href="sell.html"    class="nav-link text-leather-700 hover:text-leather-600">Sell</a></li>
+                <li><a href="sales.html"   class="nav-link text-leather-700 hover:text-leather-600">Sales Report</a></li>
+            </ul>
+        </div>
+    </nav>
 
-    <label class="form-label mb-2">Email</label>
-    <input type="email" class="border px-2 py-1 mb-2 block" id="email" placeholder="Enter email">
+    <!-- Page header -->
+    <div class="bg-leather-700 text-white py-10 px-6">
+        <div class="max-w-6xl mx-auto">
+            <p class="text-gold text-xs tracking-[0.3em] uppercase font-semibold mb-2">Customer Management</p>
+            <h1 class="text-3xl font-serif font-bold">Customers</h1>
+            <p class="text-leather-200 mt-1 text-sm">Register and manage your customer accounts.</p>
+        </div>
+    </div>
 
-    <label class="form-label mb-2">Password</label>
-    <input type="password" class="border px-2 py-1 mb-4 block" id="password" placeholder="Enter password">
+    <main class="flex-1 max-w-6xl mx-auto w-full px-6 py-10">
 
-    <button type="button" class="bg-blue-500 text-white px-4 py-1" id="btnSave">Save</button>
+        <!-- Form card -->
+        <div class="bg-white border border-leather-200 shadow-sm rounded-sm p-8 mb-10">
+            <h2 class="text-leather-700 font-serif font-bold text-xl mb-6 pb-3 border-b border-leather-200">
+                Customer Details
+            </h2>
 
-    <!-- User list -->
-    <table class="table-auto border-collapse border mt-4 w-full">
-        <thead>
-            <tr>
-                <th class="border px-3 py-2"></th>
-                <th class="border px-3 py-2">No.</th>
-                <th class="border px-3 py-2">Code</th>
-                <th class="border px-3 py-2">Full Name</th>
-                <th class="border px-3 py-2">Mobile</th>
-                <th class="border px-3 py-2">Email</th>
-            </tr>
-        </thead>
-        <tbody id="tbUsers"></tbody>
-    </table>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-semibold text-leather-600 uppercase tracking-widest mb-2">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter full name"
+                        class="w-full border border-leather-300 bg-leather-50 px-4 py-2.5 text-sm text-leather-800 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-leather-600 uppercase tracking-widest mb-2">Mobile</label>
+                    <input type="text" id="mobile" placeholder="Enter mobile number"
+                        class="w-full border border-leather-300 bg-leather-50 px-4 py-2.5 text-sm text-leather-800 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-leather-600 uppercase tracking-widest mb-2">Email</label>
+                    <input type="email" id="email" placeholder="Enter email address"
+                        class="w-full border border-leather-300 bg-leather-50 px-4 py-2.5 text-sm text-leather-800 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-leather-600 uppercase tracking-widest mb-2">Password</label>
+                    <input type="password" id="password" placeholder="Enter password"
+                        class="w-full border border-leather-300 bg-leather-50 px-4 py-2.5 text-sm text-leather-800 transition-all">
+                </div>
+            </div>
+
+            <div class="flex gap-3 mt-8 pt-6 border-t border-leather-100">
+                <button type="button" id="btnSave"
+                    class="inline-flex items-center gap-2 bg-leather-700 hover:bg-leather-600 text-white px-8 py-2.5 text-sm font-semibold tracking-wide uppercase transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Save Customer
+                </button>
+                <button type="button" id="btnCancel"
+                    class="inline-flex items-center gap-2 border border-leather-400 text-leather-600 hover:bg-leather-100 px-6 py-2.5 text-sm font-semibold tracking-wide uppercase transition-colors">
+                    Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Section header -->
+        <div class="flex items-center gap-4 mb-6">
+            <div class="flex-1 h-px bg-leather-200"></div>
+            <h2 class="text-leather-700 font-serif text-xl font-bold tracking-wide">All Customers</h2>
+            <div class="flex-1 h-px bg-leather-200"></div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white border border-leather-200 shadow-sm rounded-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr>
+                            <th class="text-left text-white text-xs uppercase tracking-widest px-4 py-3 font-semibold">No.</th>
+                            <th class="text-left text-white text-xs uppercase tracking-widest px-4 py-3 font-semibold">Code</th>
+                            <th class="text-left text-white text-xs uppercase tracking-widest px-4 py-3 font-semibold">Full Name</th>
+                            <th class="text-left text-white text-xs uppercase tracking-widest px-4 py-3 font-semibold">Mobile</th>
+                            <th class="text-left text-white text-xs uppercase tracking-widest px-4 py-3 font-semibold">Email</th>
+                            <th class="text-left text-white text-xs uppercase tracking-widest px-4 py-3 font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbUsers" class="divide-y divide-leather-100"></tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="text-center py-16 text-leather-400">
+                <svg class="w-16 h-16 mx-auto mb-4 opacity-30" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-1a4 4 0 00-5.196-3.796M9 20H4v-1a4 4 0 015.196-3.796M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM3 10a2 2 0 114 0 2 2 0 01-4 0z"/>
+                </svg>
+                <p class="text-sm font-medium">No customers yet. Add your first customer above.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-leather-800 text-leather-200 py-8 px-6 mt-auto">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-white font-serif font-bold">WALLET</span>
+                <span class="text-gold text-xs tracking-[0.3em] uppercase">— Shop —</span>
+            </div>
+            <p class="text-leather-400 text-xs">© 2026 WalletShop. All rights reserved.</p>
+        </div>
+    </footer>
 
     <script src="js/jquery-4.1.0.min.js"></script>
     <script src="js/common.js"></script>
     <script>
-        // user object shape: { userCode, fullName, mobile, email, password }
-        // saved as a list under localStorage key TableNames.users
+        // users.html — customer management page.
+        // Supports create, read, update, and delete for user records.
+        // editIndex tracks which row is being edited (null = create mode).
 
-        // null = creating new user, number = row being edited
         let editIndex = null;
-
         loadData();
 
-        // Save button: create when no row is being edited, update otherwise
         $('#btnSave').click(function () {
             const user = readUserForm();
-
-            if (editIndex == null)
-                createUser(user);
-            else
-                updateUser(editIndex, user);
-
+            if (editIndex == null) createUser(user);
+            else updateUser(editIndex, user);
             resetForm();
             loadData();
         });
 
-        // collect form inputs into a user object
+        $('#btnCancel').click(function () { resetForm(); });
+
         function readUserForm() {
             return {
                 fullName: $('#fullName').val(),
@@ -74,61 +189,62 @@
             };
         }
 
-        // append a new user with the next user code (USR-xxxx)
         function createUser(user) {
             let users = getFromStorage(TableNames.users);
-
-            user.userCode = makeCode(CodePrefixes.user, users.length + 1);
-
+            user.userCode = nextCode(users, 'user', u => u.userCode);
             users.push(user);
             saveToStorage(TableNames.users, users);
         }
 
-        // replace the edited row, keeping its original user code
         function updateUser(index, user) {
             let users = getFromStorage(TableNames.users);
-
             user.userCode = users[index].userCode;
-
             users[index] = user;
             saveToStorage(TableNames.users, users);
         }
 
-        // rebuild the table body from saved users
         function loadData() {
-            let users = getFromStorage(TableNames.users);
-
+            const users = getFromStorage(TableNames.users);
             $('#tbUsers').html('');
 
-            for (let i = 0; i < users.length; i++) {
-                const u = users[i];
-
-                let trRow = `
-                    <tr>
-                        <td class="border px-3 py-1">
-                            <button type="button" class="bg-yellow-400 text-white px-2 py-1" onclick="editUser(${i})">Edit</button>
-                            <button type="button" class="bg-red-500 text-white px-2 py-1" onclick="deleteUser(${i})">Delete</button>
-                        </td>
-                        <td class="border px-3 py-1">${i + 1}</td>
-                        <td class="border px-3 py-1">${u.userCode}</td>
-                        <td class="border px-3 py-1">${u.fullName}</td>
-                        <td class="border px-3 py-1">${u.mobile}</td>
-                        <td class="border px-3 py-1">${u.email}</td>
-                    </tr>`;
-
-                $('#tbUsers').append(trRow);
+            if (users.length === 0) {
+                $('#emptyState').show();
+            } else {
+                $('#emptyState').hide();
+                users.forEach((u, i) => $('#tbUsers').append(buildUserRow(u, i)));
             }
         }
 
-        // put the chosen row back into the form for editing
-        function editUser(index) {
-            const user = getFromStorage(TableNames.users)[index];
-
-            fillUserForm(user);
-            editIndex = index;
+        // Build the HTML string for one user table row.
+        function buildUserRow(u, i) {
+            return `
+                <tr class="transition-colors">
+                    <td class="px-4 py-3 text-leather-500 text-xs">${i + 1}</td>
+                    <td class="px-4 py-3 font-mono text-xs text-leather-500">${u.userCode}</td>
+                    <td class="px-4 py-3 font-semibold text-leather-800">${u.fullName}</td>
+                    <td class="px-4 py-3 text-leather-600">${u.mobile}</td>
+                    <td class="px-4 py-3 text-leather-600">${u.email}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <button type="button" onclick="editUser(${i})"
+                            class="bg-gold hover:bg-yellow-500 text-white text-xs px-3 py-1.5 font-semibold uppercase tracking-wide mr-1 transition-colors">
+                            Edit
+                        </button>
+                        <button type="button" onclick="deleteUser(${i})"
+                            class="bg-leather-700 hover:bg-leather-600 text-white text-xs px-3 py-1.5 font-semibold uppercase tracking-wide transition-colors">
+                            Delete
+                        </button>
+                    </td>
+                </tr>`;
         }
 
-        // write a user object back into the form inputs
+        function editUser(index) {
+            const user = getFromStorage(TableNames.users)[index];
+            fillUserForm(user);
+            editIndex = index;
+            $('#btnSave').text('Update Customer');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function fillUserForm(user) {
             $('#fullName').val(user.fullName);
             $('#mobile').val(user.mobile);
@@ -136,25 +252,18 @@
             $('#password').val(user.password);
         }
 
-        // clear the form and go back to create mode
         function resetForm() {
-            $('#fullName').val('');
-            $('#mobile').val('');
-            $('#email').val('');
-            $('#password').val('');
-
+            $('#fullName, #mobile, #email, #password').val('');
             editIndex = null;
+            $('#btnSave').html('<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Save Customer');
         }
 
-        // delete one row after confirmation
         function deleteUser(index) {
             const isDeleted = deleteFromStorage(TableNames.users, index);
             if (!isDeleted) return;
-
             loadData();
         }
     </script>
 
 </body>
-
 </html>

@@ -1,0 +1,38 @@
+/* =========================================================
+   WalletShop shared theme
+   Extracted from the former inline <style> blocks of
+   index.html, wallets.html, users.html, sell.html, sales.html.
+   Colors mirror the tailwind.config palette (leather / cream / gold)
+   so the rendered appearance is unchanged.
+   ========================================================= */
+
+/* Base typography */
+body { font-family: 'Georgia', serif; }
+
+/* Primary navigation underline (gold accent) */
+.nav-link { position: relative; }
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 0; height: 2px;
+    background: #c4973a;
+    transition: width .25s ease;
+}
+.nav-link:hover::after { width: 100%; }
+
+/* Category cards lift on hover */
+.card-hover { transition: transform .2s ease, box-shadow .2s ease; }
+.card-hover:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(123,63,0,.18); }
+
+/* Form control focus ring (gold) */
+input:focus, select:focus {
+    outline: none;
+    border-color: #c4973a;
+    box-shadow: 0 0 0 3px rgba(196,151,58,.18);
+}
+
+/* Data tables */
+thead th { background: #5c2e00; }
+tbody tr:nth-child(even) { background: #fdf8f3; }
+tbody tr:hover { background: #f5e9d9; }

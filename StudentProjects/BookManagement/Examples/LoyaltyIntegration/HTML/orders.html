@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - Focus Library</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#191613] text-[#ede6dc] min-h-screen p-6">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl px-6 py-4 mb-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-serif font-bold">Buy Books (Orders)</h1>
+                <p class="text-xs text-[#a89b8c]">Earn 1 loyalty point per 500 spent</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="books.html"
+                    class="text-sm bg-[#2d2722] hover:bg-[#3a322b] border border-[#463c33] text-[#ede6dc] px-4 py-2 rounded-lg">
+                    Books
+                </a>
+                <a href="Rewards.html"
+                    class="text-sm bg-[#2d2722] hover:bg-[#3a322b] border border-[#463c33] text-[#ede6dc] px-4 py-2 rounded-lg">
+                    Rewards
+                </a>
+                <a href="index.html"
+                    class="text-sm bg-[#2d2722] hover:bg-[#3a322b] border border-[#463c33] text-[#ede6dc] px-4 py-2 rounded-lg">
+                    Home
+                </a>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label for="customerId" class="block text-sm text-[#d5c8b8] mb-2">Customer ID</label>
+                    <input type="text" id="customerId" placeholder="e.g. customer-123"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] placeholder-[#786c5e] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                </div>
+
+                <div>
+                    <label for="bookIndex" class="block text-sm text-[#d5c8b8] mb-2">Select Book</label>
+                    <select id="bookIndex"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                    </select>
+                </div>
+
+                <div>
+                    <label for="quantity" class="block text-sm text-[#d5c8b8] mb-2">Quantity</label>
+                    <input type="number" id="quantity" placeholder="e.g. 2"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] placeholder-[#786c5e] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                </div>
+            </div>
+
+            <button type="button" id="btnSave"
+                class="bg-[#4a4b38] hover:bg-[#595a44] text-[#ede6dc] font-medium px-5 py-2 rounded-lg">
+                Buy Book
+            </button>
+        </div>
+
+        <!-- Table Card -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-[#2b2520] text-[#d5c8b8] text-sm border-b border-[#383028]">
+                        <th class="px-4 py-3">Action</th>
+                        <th class="px-4 py-3">No.</th>
+                        <th class="px-4 py-3">Customer</th>
+                        <th class="px-4 py-3">Book</th>
+                        <th class="px-4 py-3">Qty</th>
+                        <th class="px-4 py-3">Unit Price</th>
+                        <th class="px-4 py-3">Total Amount</th>
+                        <th class="px-4 py-3">Points Earned</th>
+                    </tr>
+                </thead>
+                <tbody id="tbDataTable" class="divide-y divide-[#302922]"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+
+    <script>
+        const _tableName = "orders";
+
+        loadBooksDropdown();
+        loadData();
+
+        function loadBooksDropdown() {
+            let books = [];
+            let existingBooks = localStorage.getItem("books");
+            if (existingBooks != null) {
+                books = JSON.parse(existingBooks);
+            }
+
+            $('#bookIndex').html('<option value="">-- Select Book --</option>');
+            for (let i = 0; i < books.length; i++) {
+                const book = books[i];
+                $('#bookIndex').append(`<option value="${i}">${book.title} (${book.price})</option>`);
+            }
+        }
+
+        $('#btnSave').click(function () {
+            const _customerId = $('#customerId').val();
+            const _bookIdx = $('#bookIndex').val();
+            const _qty = parseInt($('#quantity').val());
+
+            let books = [];
+            let existingBooks = localStorage.getItem("books");
+            if (existingBooks != null) {
+                books = JSON.parse(existingBooks);
+            }
+
+            if (_bookIdx === "" || isNaN(_qty) || _qty <= 0) {
+                alert("Please select a book and valid quantity.");
+                return;
+            }
+
+            const selectedBook = books[_bookIdx];
+            const unitPrice = parseFloat(selectedBook.price);
+            const totalAmount = unitPrice * _qty;
+            const pointsEarned = Math.floor(totalAmount / 500);
+
+            let orders = getOrders();
+
+            let newOrder = {
+                customerId: _customerId,
+                bookTitle: selectedBook.title,
+                quantity: _qty,
+                unitPrice: unitPrice,
+                totalAmount: totalAmount,
+                pointsEarned: pointsEarned
+            }
+
+            orders.push(newOrder);
+            localStorage.setItem(_tableName, JSON.stringify(orders));
+
+            // Add earned points to customer's localStorage loyalty balance
+            addCustomerPoints(_customerId, pointsEarned);
+
+            $('#customerId').val("");
+            $('#bookIndex').val("");
+            $('#quantity').val("");
+
+            loadData();
+        })
+
+        function addCustomerPoints(customerId, points) {
+            let accounts = {};
+            let existingAccounts = localStorage.getItem("loyaltyAccounts");
+            if (existingAccounts != null) {
+                accounts = JSON.parse(existingAccounts);
+            }
+
+            if (accounts[customerId] == null) {
+                accounts[customerId] = 0;
+            }
+            accounts[customerId] += points;
+
+            localStorage.setItem("loyaltyAccounts", JSON.stringify(accounts));
+        }
+
+        function loadData() {
+            let orders = getOrders();
+
+            $('#tbDataTable').html("");
+
+            for (let i = 0; i < orders.length; i++) {
+                const order = orders[i];
+                console.log({ order });
+
+                let trRow = `
+                            <tr class="hover:bg-[#2a241f]">
+                                <td class="px-4 py-3">
+                                    <button type="button" class="bg-[#7b3b34] hover:bg-[#8e463e] text-[#ede6dc] text-xs px-3 py-1 rounded" onclick="deleteOrder(${i})">
+                                        Delete
+                                    </button>
+                                </td>
+                                <td class="px-4 py-3 text-[#a89b8c]">${i + 1}</td>
+                                <td class="px-4 py-3">${order.customerId}</td>
+                                <td class="px-4 py-3 text-[#d5c8b8]">${order.bookTitle}</td>
+                                <td class="px-4 py-3">${order.quantity}</td>
+                                <td class="px-4 py-3">${order.unitPrice}</td>
+                                <td class="px-4 py-3 font-semibold">${order.totalAmount}</td>
+                                <td class="px-4 py-3 text-[#c6a77e] font-semibold">+${order.pointsEarned} pts</td>
+                            </tr>`;
+
+                $('#tbDataTable').append(trRow);
+            }
+        }
+
+        function getOrders() {
+            let orders = [];
+
+            let existingOrders = localStorage.getItem(_tableName);
+            if (existingOrders != null) {
+                orders = JSON.parse(existingOrders);
+            }
+
+            return orders;
+        }
+
+        function deleteOrder(index) {
+            let isDelete = confirm("are your sure want to delete?");
+            if (!isDelete) {
+                return;
+            }
+
+            let orders = getOrders();
+            orders.splice(index, 1);
+
+            localStorage.setItem(_tableName, JSON.stringify(orders));
+            loadData();
+        }
+    </script>
+</body>
+
+</html>

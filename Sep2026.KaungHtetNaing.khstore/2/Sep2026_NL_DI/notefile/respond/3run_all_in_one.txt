@@ -1,0 +1,88 @@
+-- RUN ALL IN ONE GO in SSMS (Ctrl+A, then F5). Safe to re-run.
+-- WARNING: drops tb_khstore, tbl_claim, tbl_order and recreates them (test data only).
+USE testdb;
+GO
+DROP TABLE IF EXISTS dbo.tb_khstore;
+DROP TABLE IF EXISTS dbo.tbl_claim;
+DROP TABLE IF EXISTS dbo.tbl_order;
+GO
+
+-- PART 0 : tbl_khstore
+IF OBJECT_ID('dbo.tbl_khstore') IS NULL
+CREATE TABLE dbo.tbl_khstore (
+    KhstoreId   INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_tbl_khstore PRIMARY KEY,
+    Product     VARCHAR(100)  NOT NULL,
+    Price       DECIMAL(18,2) NOT NULL,
+    IsDelete    BIT           NOT NULL CONSTRAINT DF_tbl_khstore_IsDelete DEFAULT 0,
+    CreatedAt   DATETIME      NOT NULL CONSTRAINT DF_tbl_khstore_CreatedAt DEFAULT GETDATE(),
+    UpdatedAt   DATETIME      NULL,
+    Rowversion  ROWVERSION    NOT NULL
+);
+GO
+
+-- PART 1 : tbl_customer, tbl_order, tbl_claim
+IF OBJECT_ID('dbo.tbl_customer') IS NULL
+CREATE TABLE dbo.tbl_customer (
+    CustomerId      INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_tbl_customer PRIMARY KEY,
+    ExternalUserId  VARCHAR(100)  NOT NULL,
+    CustomerName    NVARCHAR(200) NOT NULL,
+    Mobile          VARCHAR(30)   NULL,
+    Email           VARCHAR(200)  NULL,
+    CurrentBalance  DECIMAL(18,2) NOT NULL CONSTRAINT DF_tbl_customer_Balance DEFAULT 0,
+    IsDelete        BIT           NOT NULL CONSTRAINT DF_tbl_customer_IsDelete DEFAULT 0,
+    CreatedAt       DATETIME      NOT NULL CONSTRAINT DF_tbl_customer_CreatedAt DEFAULT GETDATE(),
+    UpdatedAt       DATETIME      NULL,
+    Rowversion      ROWVERSION    NOT NULL
+);
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='UX_tbl_customer_ExternalUserId')
+CREATE UNIQUE INDEX UX_tbl_customer_ExternalUserId ON dbo.tbl_customer(ExternalUserId);
+GO
+IF OBJECT_ID('dbo.tbl_order') IS NULL
+CREATE TABLE dbo.tbl_order (
+    OrderId                 INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_tbl_order PRIMARY KEY,
+    ReferenceId             AS (CONVERT(char(8),[CreatedAt],112)+'_'+CONVERT(varchar(20),[OrderId])) PERSISTED,
+    CustomerId              INT           NOT NULL CONSTRAINT FK_tbl_order_customer REFERENCES dbo.tbl_customer(CustomerId),
+    KhstoreId               INT           NOT NULL,
+    ProductName             VARCHAR(100)  NOT NULL,
+    CustomerPurchaseAmount  DECIMAL(18,2) NOT NULL,
+    EventKey                VARCHAR(50)   NOT NULL CONSTRAINT DF_tbl_order_EventKey DEFAULT 'PURCHASE',
+    Status                  VARCHAR(20)   NOT NULL CONSTRAINT DF_tbl_order_Status DEFAULT 'Pending',
+    BalanceAfter            DECIMAL(18,2) NULL,
+    ErrorMessage            NVARCHAR(1000) NULL,
+    IsDelete                BIT           NOT NULL CONSTRAINT DF_tbl_order_IsDelete DEFAULT 0,
+    CreatedAt               DATETIME      NOT NULL CONSTRAINT DF_tbl_order_CreatedAt DEFAULT GETDATE(),
+    UpdatedAt               DATETIME      NULL,
+    Rowversion              ROWVERSION    NOT NULL
+);
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='UX_tbl_order_ReferenceId')
+CREATE UNIQUE INDEX UX_tbl_order_ReferenceId ON dbo.tbl_order(ReferenceId);
+GO
+IF OBJECT_ID('dbo.tbl_claim') IS NULL
+CREATE TABLE dbo.tbl_claim (
+    ClaimId       INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_tbl_claim PRIMARY KEY,
+    ReferenceId   AS ('CLAIM_'+CONVERT(char(8),[CreatedAt],112)+'_'+CONVERT(varchar(20),[ClaimId])) PERSISTED,
+    CustomerId    INT           NOT NULL CONSTRAINT FK_tbl_claim_customer REFERENCES dbo.tbl_customer(CustomerId),
+    RewardId      VARCHAR(100)  NOT NULL,
+    Status        VARCHAR(20)   NOT NULL CONSTRAINT DF_tbl_claim_Status DEFAULT 'Pending',
+    BalanceAfter  DECIMAL(18,2) NULL,
+    ErrorMessage  NVARCHAR(1000) NULL,
+    IsDelete      BIT           NOT NULL CONSTRAINT DF_tbl_claim_IsDelete DEFAULT 0,
+    CreatedAt     DATETIME      NOT NULL CONSTRAINT DF_tbl_claim_CreatedAt DEFAULT GETDATE(),
+    UpdatedAt     DATETIME      NULL,
+    Rowversion    ROWVERSION    NOT NULL
+);
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='UX_tbl_claim_ReferenceId')
+CREATE UNIQUE INDEX UX_tbl_claim_ReferenceId ON dbo.tbl_claim(ReferenceId);
+GO
+
+-- PART 2 : products (only if the table is empty)
+IF NOT EXISTS (SELECT 1 FROM dbo.tbl_khstore)
+BEGIN
+    INSERT INTO dbo.tbl_khstore (Product, Price) VALUES ('Pepsi', 1000);
+    INSERT INTO dbo.tbl_khstore (Product, Price) VALUES ('Hamburger', 3000);
+END
+GO
+SELECT * FROM dbo.tbl_khstore;

@@ -1,0 +1,6 @@
+@MT.PosSystem.NLayer_HostAddress = http://localhost:5159
+
+GET {{MT.PosSystem.NLayer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

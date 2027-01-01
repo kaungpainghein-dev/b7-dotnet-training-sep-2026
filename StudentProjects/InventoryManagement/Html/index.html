@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Inventory CRUD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen py-10 px-4 text-slate-800">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <!-- Header & Navigation Tabs -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">POS Inventory Management</h1>
+                    <p class="text-sm text-slate-500 mt-1">HTML + Tailwind CSS + jQuery + localStorage CRUD</p>
+                </div>
+                <div class="flex gap-4 text-sm">
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-2 text-center">
+                        <div class="text-xs text-indigo-600 font-medium">Categories</div>
+                        <div class="text-lg font-bold text-indigo-900" id="totalCategories">0</div>
+                    </div>
+                    <div class="bg-sky-50 border border-sky-100 rounded-xl px-4 py-2 text-center">
+                        <div class="text-xs text-sky-600 font-medium">Products</div>
+                        <div class="text-lg font-bold text-sky-900" id="totalProducts">0</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-2 text-center">
+                        <div class="text-xs text-emerald-600 font-medium">Stock Value</div>
+                        <div class="text-lg font-bold text-emerald-900" id="totalValue">0 MMK</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-2 border-t border-slate-200 pt-4">
+                <button type="button" id="tabProducts" onclick="switchTab('products')"
+                    class="rounded-lg px-4 py-2 text-sm font-semibold bg-indigo-600 text-white transition cursor-pointer">
+                    Products
+                </button>
+                <button type="button" id="tabCategories" onclick="switchTab('categories')"
+                    class="rounded-lg px-4 py-2 text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                    Categories
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== PRODUCTS SECTION ==================== -->
+        <div id="sectionProducts" class="space-y-6">
+            <!-- Product Form -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold text-slate-900 mb-4" id="productFormTitle">Add New Product</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label for="productName" class="block text-sm font-medium text-slate-700 mb-1.5">Product Name</label>
+                        <input type="text" id="productName" placeholder="e.g. Iced Americano"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label for="category" class="block text-sm font-medium text-slate-700 mb-1.5">Category</label>
+                        <select id="category"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="price" class="block text-sm font-medium text-slate-700 mb-1.5">Price (MMK)</label>
+                        <input type="number" id="price" placeholder="e.g. 4500" min="0"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label for="quantity" class="block text-sm font-medium text-slate-700 mb-1.5">Quantity</label>
+                        <input type="number" id="quantity" placeholder="e.g. 20" min="0"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div class="mt-5 flex items-center gap-3">
+                    <button type="button" id="btnSave"
+                        class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer">
+                        Save
+                    </button>
+                    <button type="button" id="btnCancel"
+                        class="hidden inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Product Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                <th class="py-3.5 px-4">Actions</th>
+                                <th class="py-3.5 px-4">No.</th>
+                                <th class="py-3.5 px-4">Product Name</th>
+                                <th class="py-3.5 px-4">Category</th>
+                                <th class="py-3.5 px-4 text-right">Price</th>
+                                <th class="py-3.5 px-4 text-right">Quantity</th>
+                                <th class="py-3.5 px-4 text-right">Total Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbDataTable" class="divide-y divide-slate-200 text-sm">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== CATEGORIES SECTION ==================== -->
+        <div id="sectionCategories" class="hidden space-y-6">
+            <!-- Category Form -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold text-slate-900 mb-4" id="categoryFormTitle">Add New Category</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="categoryName" class="block text-sm font-medium text-slate-700 mb-1.5">Category Name</label>
+                        <input type="text" id="categoryName" placeholder="e.g. Coffee"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label for="categoryDescription" class="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+                        <input type="text" id="categoryDescription" placeholder="e.g. Hot and iced coffee drinks"
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div class="mt-5 flex items-center gap-3">
+                    <button type="button" id="btnCategorySave"
+                        class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer">
+                        Save
+                    </button>
+                    <button type="button" id="btnCategoryCancel"
+                        class="hidden inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                <th class="py-3.5 px-4">Actions</th>
+                                <th class="py-3.5 px-4">No.</th>
+                                <th class="py-3.5 px-4">Category Name</th>
+                                <th class="py-3.5 px-4">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbCategoryTable" class="divide-y divide-slate-200 text-sm">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+
+    <script>
+        const _tableName = "pos_products";
+        const _categoryTable = "pos_categories";
+        let editIndex = null;
+        let editCategoryIndex = null;
+
+        loadCategories();
+        loadCategoryDropdown();
+        loadData();
+
+        // ==================== TAB SWITCHING ====================
+        function switchTab(tab) {
+            if (tab === "products") {
+                $('#sectionProducts').removeClass("hidden");
+                $('#sectionCategories').addClass("hidden");
+                $('#tabProducts').removeClass("bg-slate-100 text-slate-700 hover:bg-slate-200").addClass("bg-indigo-600 text-white");
+                $('#tabCategories').removeClass("bg-indigo-600 text-white").addClass("bg-slate-100 text-slate-700 hover:bg-slate-200");
+                loadCategoryDropdown();
+            } else {
+                $('#sectionCategories').removeClass("hidden");
+                $('#sectionProducts').addClass("hidden");
+                $('#tabCategories').removeClass("bg-slate-100 text-slate-700 hover:bg-slate-200").addClass("bg-indigo-600 text-white");
+                $('#tabProducts').removeClass("bg-indigo-600 text-white").addClass("bg-slate-100 text-slate-700 hover:bg-slate-200");
+            }
+        }
+
+        // ==================== CATEGORY CRUD ====================
+        $('#btnCategorySave').click(function () {
+            const _categoryName = $('#categoryName').val().trim();
+            const _description = $('#categoryDescription').val().trim();
+
+            if (!_categoryName) {
+                alert("Please enter Category Name.");
+                $('#categoryName').focus();
+                return;
+            }
+
+            let categories = getCategories();
+
+            const isDuplicate = categories.some((c, idx) =>
+                c.categoryName.toLowerCase() === _categoryName.toLowerCase() && idx !== editCategoryIndex
+            );
+            if (isDuplicate) {
+                alert("Category Name already exists.");
+                $('#categoryName').focus();
+                return;
+            }
+
+            if (editCategoryIndex == null) {
+                // save
+                let newCategory = {
+                    categoryName: _categoryName,
+                    description: _description
+                };
+                categories.push(newCategory);
+            } else {
+                // update
+                let updateCategory = {
+                    categoryName: _categoryName,
+                    description: _description
+                };
+                categories[editCategoryIndex] = updateCategory;
+            }
+
+            localStorage.setItem(_categoryTable, JSON.stringify(categories));
+            resetCategoryForm();
+            loadCategories();
+            loadCategoryDropdown();
+        });
+
+        $('#btnCategoryCancel').click(function () {
+            resetCategoryForm();
+        });
+
+        function loadCategories() {
+            let categories = getCategories();
+            $('#tbCategoryTable').html("");
+
+            if (categories.length === 0) {
+                $('#tbCategoryTable').append(`
+                    <tr>
+                        <td colspan="4" class="py-8 text-center text-slate-400">
+                            No categories yet. Add your first category above.
+                        </td>
+                    </tr>
+                `);
+                $('#totalCategories').text(0);
+                return;
+            }
+
+            for (let i = 0; i < categories.length; i++) {
+                const category = categories[i];
+                let trRow = `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="editCategory(${i})"
+                                    class="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-600 transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <button type="button" onclick="deleteCategory(${i})"
+                                    class="rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition cursor-pointer">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-slate-600">${i + 1}</td>
+                        <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(category.categoryName)}</td>
+                        <td class="py-3 px-4 text-slate-600">${escapeHtml(category.description || "-")}</td>
+                    </tr>`;
+
+                $('#tbCategoryTable').append(trRow);
+            }
+
+            $('#totalCategories').text(categories.length);
+        }
+
+        function getCategories() {
+            let existing = localStorage.getItem(_categoryTable);
+            if (existing == null) {
+                let defaultCategories = [
+                    { categoryName: "Coffee", description: "Hot and iced coffee drinks" },
+                    { categoryName: "Tea", description: "Milk tea and green tea" },
+                    { categoryName: "Bakery", description: "Pastries and cakes" },
+                    { categoryName: "Snacks", description: "Cookies and light snacks" }
+                ];
+                localStorage.setItem(_categoryTable, JSON.stringify(defaultCategories));
+                return defaultCategories;
+            }
+            return JSON.parse(existing);
+        }
+
+        function loadCategoryDropdown() {
+            let categories = getCategories();
+            const currentVal = $('#category').val();
+            $('#category').html("");
+
+            if (categories.length === 0) {
+                $('#category').append(`<option value="">-- No Categories --</option>`);
+                return;
+            }
+
+            for (let i = 0; i < categories.length; i++) {
+                const name = categories[i].categoryName;
+                $('#category').append(`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`);
+            }
+
+            if (currentVal && categories.some(c => c.categoryName === currentVal)) {
+                $('#category').val(currentVal);
+            }
+        }
+
+        function editCategory(index) {
+            let categories = getCategories();
+            let category = categories[index];
+
+            $('#categoryName').val(category.categoryName);
+            $('#categoryDescription').val(category.description);
+
+            editCategoryIndex = index;
+            $('#categoryFormTitle').text("Update Category");
+            $('#btnCategorySave').text("Update");
+            $('#btnCategoryCancel').removeClass("hidden");
+        }
+
+        function deleteCategory(index) {
+            let isDelete = confirm("Are you sure want to delete?");
+            if (!isDelete) {
+                return;
+            }
+
+            let categories = getCategories();
+            categories.splice(index, 1);
+
+            localStorage.setItem(_categoryTable, JSON.stringify(categories));
+
+            if (editCategoryIndex === index) {
+                resetCategoryForm();
+            }
+
+            loadCategories();
+            loadCategoryDropdown();
+        }
+
+        function resetCategoryForm() {
+            $('#categoryName').val("");
+            $('#categoryDescription').val("");
+            editCategoryIndex = null;
+            $('#categoryFormTitle').text("Add New Category");
+            $('#btnCategorySave').text("Save");
+            $('#btnCategoryCancel').addClass("hidden");
+        }
+
+        // ==================== PRODUCT CRUD ====================
+        $('#btnSave').click(function () {
+            const _productName = $('#productName').val().trim();
+            const _category = $('#category').val();
+            const _price = Number($('#price').val());
+            const _qty = Number($('#quantity').val());
+
+            if (!_productName) {
+                alert("Please enter Product Name.");
+                $('#productName').focus();
+                return;
+            }
+
+            if (!_category) {
+                alert("Please create/select a Category first.");
+                return;
+            }
+
+            if (isNaN(_price) || _price < 0 || $('#price').val() === "") {
+                alert("Please enter a valid Price.");
+                $('#price').focus();
+                return;
+            }
+
+            if (isNaN(_qty) || _qty < 0 || $('#quantity').val() === "") {
+                alert("Please enter a valid Quantity.");
+                $('#quantity').focus();
+                return;
+            }
+
+            let products = getProducts();
+
+            if (editIndex == null) {
+                // save
+                let newProduct = {
+                    productName: _productName,
+                    category: _category,
+                    price: _price,
+                    qty: _qty
+                };
+
+                products.push(newProduct);
+            } else {
+                // update
+                let updateProduct = {
+                    productName: _productName,
+                    category: _category,
+                    price: _price,
+                    qty: _qty
+                };
+
+                products[editIndex] = updateProduct;
+            }
+
+            let jsonStr = JSON.stringify(products);
+            localStorage.setItem(_tableName, jsonStr);
+
+            resetForm();
+            loadData();
+        });
+
+        $('#btnCancel').click(function () {
+            resetForm();
+        });
+
+        function loadData() {
+            let products = getProducts();
+
+            $('#tbDataTable').html("");
+
+            if (products.length === 0) {
+                $('#tbDataTable').append(`
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-400">
+                            No products yet. Add your first POS product above.
+                        </td>
+                    </tr>
+                `);
+                $('#totalProducts').text(0);
+                $('#totalValue').text("0 MMK");
+                return;
+            }
+
+            let grandTotal = 0;
+
+            for (let i = 0; i < products.length; i++) {
+                const product = products[i];
+                const rowTotal = Number(product.price) * Number(product.qty);
+                grandTotal += rowTotal;
+
+                let trRow = `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="editProduct(${i})"
+                                    class="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-600 transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <button type="button" onclick="deleteProduct(${i})"
+                                    class="rounded-md bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 transition cursor-pointer">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-slate-600">${i + 1}</td>
+                        <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(product.productName)}</td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                                ${escapeHtml(product.category)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right">${Number(product.price).toLocaleString()} MMK</td>
+                        <td class="py-3 px-4 text-right">${Number(product.qty)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${rowTotal.toLocaleString()} MMK</td>
+                    </tr>`;
+
+                $('#tbDataTable').append(trRow);
+            }
+
+            $('#totalProducts').text(products.length);
+            $('#totalValue').text(`${grandTotal.toLocaleString()} MMK`);
+        }
+
+        function getProducts() {
+            let products = [];
+
+            let existingProducts = localStorage.getItem(_tableName);
+            if (existingProducts != null) {
+                products = JSON.parse(existingProducts);
+            }
+
+            return products;
+        }
+
+        function editProduct(index) {
+            let products = getProducts();
+            let product = products[index];
+
+            $('#productName').val(product.productName);
+            $('#category').val(product.category);
+            $('#price').val(product.price);
+            $('#quantity').val(product.qty);
+
+            editIndex = index;
+            $('#productFormTitle').text("Update Product");
+            $('#btnSave').text("Update");
+            $('#btnCancel').removeClass("hidden");
+        }
+
+        function deleteProduct(index) {
+            let isDelete = confirm("Are you sure want to delete?");
+            if (!isDelete) {
+                return;
+            }
+
+            let products = getProducts();
+            products.splice(index, 1);
+
+            let jsonStr = JSON.stringify(products);
+            localStorage.setItem(_tableName, jsonStr);
+
+            if (editIndex === index) {
+                resetForm();
+            }
+
+            loadData();
+        }
+
+        function resetForm() {
+            $('#productName').val("");
+            loadCategoryDropdown();
+            $('#price').val("");
+            $('#quantity').val("");
+            editIndex = null;
+            $('#productFormTitle').text("Add New Product");
+            $('#btnSave').text("Save");
+            $('#btnCancel').addClass("hidden");
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+
+</html>

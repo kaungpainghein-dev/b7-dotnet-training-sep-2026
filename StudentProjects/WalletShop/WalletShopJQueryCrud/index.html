@@ -4,21 +4,226 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WalletShop</title>
+    <title>WalletShop — Premium Leather Wallets</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        leather: {
+                            50:  '#fdf8f3',
+                            100: '#f5e9d9',
+                            200: '#ead0b0',
+                            300: '#d9a97a',
+                            400: '#c47d45',
+                            500: '#a85d2a',
+                            600: '#7b3f00',
+                            700: '#5c2e00',
+                            800: '#3d1e00',
+                            900: '#1f0f00',
+                        },
+                        cream: '#fdf6ed',
+                        gold:  '#c4973a',
+                    },
+                    fontFamily: {
+                        serif: ['"Georgia"', '"Times New Roman"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/theme.css">
 </head>
 
-<body class="p-4">
+<body class="bg-cream text-leather-800">
 
-    <h1 class="text-2xl font-bold mb-4">WalletShop</h1>
+    <!-- Top bar -->
+    <div class="bg-leather-700 text-leather-100 text-center text-xs py-1.5 tracking-widest uppercase">
+        Free Shipping on All Orders &nbsp;•&nbsp; Premium Leather Wallets &nbsp;•&nbsp; Crafted to Last
+    </div>
 
-    <!-- entry points to each feature page -->
-    <ul>
-        <li><a href="wallets.html" class="text-blue-500 underline">Wallets</a></li>
-        <li><a href="users.html" class="text-blue-500 underline">Users</a></li>
-        <li><a href="sell.html" class="text-blue-500 underline">Sell</a></li>
-        <li><a href="sales.html" class="text-blue-500 underline">Sales Report</a></li>
-    </ul>
+    <!-- Navigation -->
+    <nav class="bg-cream border-b border-leather-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <img src="images/logo.jpg" alt="WalletShop Logo" class="w-10 h-10 object-contain rounded-sm">
+                <div>
+                    <div class="text-leather-700 font-serif font-bold text-xl leading-none tracking-wide">WALLET</div>
+                    <div class="text-gold text-xs tracking-[0.3em] uppercase">— Shop —</div>
+                </div>
+            </div>
+            <!-- Nav links -->
+            <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-leather-700">
+                <li><a href="index.html"   class="nav-link text-leather-700 hover:text-leather-600">Home</a></li>
+                <li><a href="wallets.html" class="nav-link text-leather-700 hover:text-leather-600">Wallets</a></li>
+                <li><a href="users.html"   class="nav-link text-leather-700 hover:text-leather-600">Customers</a></li>
+                <li><a href="sell.html"    class="nav-link text-leather-700 hover:text-leather-600">Sell</a></li>
+                <li><a href="sales.html"   class="nav-link text-leather-700 hover:text-leather-600">Sales Report</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="bg-gradient-to-br from-leather-100 to-leather-200 py-20 px-6">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-12">
+            <div class="flex-1">
+                <p class="text-gold text-xs tracking-[0.3em] uppercase font-semibold mb-3">Premium Leather Goods</p>
+                <h1 class="text-5xl font-serif font-bold text-leather-800 leading-tight mb-5">
+                    Timeless Wallets<br>for Modern Life
+                </h1>
+                <p class="text-leather-600 text-lg leading-relaxed mb-8 max-w-md">
+                    Crafted from full-grain leather, built for everyday life and the moments that matter.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="wallets.html"
+                       class="inline-flex items-center gap-2 bg-leather-700 hover:bg-leather-600 text-white px-7 py-3 text-sm font-semibold tracking-wide transition-colors">
+                        Shop the Collection →
+                    </a>
+                    <a href="sell.html"
+                       class="inline-flex items-center gap-2 border-2 border-leather-700 text-leather-700 hover:bg-leather-700 hover:text-white px-7 py-3 text-sm font-semibold tracking-wide transition-colors">
+                        Make a Sale
+                    </a>
+                </div>
+                <!-- Features row -->
+                <div class="flex gap-8 mt-10 pt-8 border-t border-leather-300">
+                    <div class="text-center">
+                        <div class="text-gold text-2xl mb-1">✦</div>
+                        <div class="text-xs text-leather-700 font-semibold uppercase tracking-wide">Full-Grain<br>Leather</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-gold text-2xl mb-1">✦</div>
+                        <div class="text-xs text-leather-700 font-semibold uppercase tracking-wide">Built to<br>Last</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-gold text-2xl mb-1">✦</div>
+                        <div class="text-xs text-leather-700 font-semibold uppercase tracking-wide">Timeless<br>Design</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Hero image placeholder -->
+            <div class="flex-1 flex justify-center">
+                <div class="w-80 h-72 bg-leather-300 rounded-sm flex items-center justify-center shadow-2xl">
+                    <svg class="w-32 h-32 text-leather-600 opacity-60" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zm0 11H4V9h16v9zM2 7h20V5a2 2 0 00-2-2H4a2 2 0 00-2 2v2z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section divider -->
+    <div class="flex items-center gap-4 max-w-6xl mx-auto px-6 py-10">
+        <div class="flex-1 h-px bg-leather-200"></div>
+        <h2 class="text-leather-700 font-serif text-2xl font-bold tracking-wide">Shop by Category</h2>
+        <div class="flex-1 h-px bg-leather-200"></div>
+    </div>
+
+    <!-- Category cards -->
+    <section class="max-w-6xl mx-auto px-6 pb-14">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <a href="wallets.html" class="card-hover bg-white border border-leather-200 rounded-sm p-6 text-center shadow-sm">
+                <div class="w-14 h-14 bg-leather-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-leather-600" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zm-1 7h-2a1 1 0 010-2h2v2zM2 7h20V5a2 2 0 00-2-2H4a2 2 0 00-2 2v2z"/>
+                    </svg>
+                </div>
+                <div class="text-leather-700 font-semibold text-sm">Bifold Wallets</div>
+            </a>
+            <a href="wallets.html" class="card-hover bg-white border border-leather-200 rounded-sm p-6 text-center shadow-sm">
+                <div class="w-14 h-14 bg-leather-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-leather-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <rect x="2" y="6" width="20" height="14" rx="1"/><path d="M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
+                    </svg>
+                </div>
+                <div class="text-leather-700 font-semibold text-sm">Card Holders</div>
+            </a>
+            <a href="wallets.html" class="card-hover bg-white border border-leather-200 rounded-sm p-6 text-center shadow-sm">
+                <div class="w-14 h-14 bg-leather-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-leather-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path d="M20 12V7H4v5m16 0v5H4v-5m16 0H4"/>
+                    </svg>
+                </div>
+                <div class="text-leather-700 font-semibold text-sm">Trifold Wallets</div>
+            </a>
+            <a href="wallets.html" class="card-hover bg-white border border-leather-200 rounded-sm p-6 text-center shadow-sm">
+                <div class="w-14 h-14 bg-leather-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-leather-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path d="M3 10h18M3 14h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"/>
+                    </svg>
+                </div>
+                <div class="text-leather-700 font-semibold text-sm">Money Clips</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Features strip -->
+    <section class="bg-leather-700 text-white py-10 px-6">
+        <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div>
+                <div class="text-gold text-3xl mb-2">🚚</div>
+                <div class="font-semibold text-sm uppercase tracking-wide">Free Shipping</div>
+                <div class="text-leather-200 text-xs mt-1">On all orders</div>
+            </div>
+            <div>
+                <div class="text-gold text-3xl mb-2">↩</div>
+                <div class="font-semibold text-sm uppercase tracking-wide">Easy Returns</div>
+                <div class="text-leather-200 text-xs mt-1">Hassle-free within 30 days</div>
+            </div>
+            <div>
+                <div class="text-gold text-3xl mb-2">🔒</div>
+                <div class="font-semibold text-sm uppercase tracking-wide">Secure Checkout</div>
+                <div class="text-leather-200 text-xs mt-1">Your data is always protected</div>
+            </div>
+            <div>
+                <div class="text-gold text-3xl mb-2">✦</div>
+                <div class="font-semibold text-sm uppercase tracking-wide">Quality Guarantee</div>
+                <div class="text-leather-200 text-xs mt-1">Craftsmanship you can trust</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-leather-800 text-leather-200 py-12 px-6">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
+            <div>
+                <div class="text-white font-serif font-bold text-xl mb-1">WALLET</div>
+                <div class="text-gold text-xs tracking-[0.3em] uppercase mb-4">— Shop —</div>
+                <p class="text-leather-300 text-sm leading-relaxed">Premium leather wallets crafted for everyday life and the long journey ahead.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm uppercase tracking-widest mb-4">Shop</h4>
+                <ul class="space-y-2 text-sm text-leather-300">
+                    <li><a href="wallets.html" class="hover:text-gold transition-colors">All Wallets</a></li>
+                    <li><a href="wallets.html" class="hover:text-gold transition-colors">Bifold Wallets</a></li>
+                    <li><a href="wallets.html" class="hover:text-gold transition-colors">Card Holders</a></li>
+                    <li><a href="wallets.html" class="hover:text-gold transition-colors">Trifold Wallets</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm uppercase tracking-widest mb-4">Manage</h4>
+                <ul class="space-y-2 text-sm text-leather-300">
+                    <li><a href="users.html"  class="hover:text-gold transition-colors">Customers</a></li>
+                    <li><a href="sell.html"   class="hover:text-gold transition-colors">Make a Sale</a></li>
+                    <li><a href="sales.html"  class="hover:text-gold transition-colors">Sales Report</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm uppercase tracking-widest mb-4">Quick Links</h4>
+                <ul class="space-y-2 text-sm text-leather-300">
+                    <li><a href="wallets.html" class="hover:text-gold transition-colors">Manage Wallets</a></li>
+                    <li><a href="users.html"   class="hover:text-gold transition-colors">Manage Users</a></li>
+                    <li><a href="sell.html"    class="hover:text-gold transition-colors">Sell Wallet</a></li>
+                    <li><a href="sales.html"   class="hover:text-gold transition-colors">View Sales</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto mt-10 pt-6 border-t border-leather-700 flex flex-col md:flex-row items-center justify-between gap-3">
+            <p class="text-leather-400 text-xs">© 2026 WalletShop. All rights reserved.</p>
+            <p class="text-leather-400 text-xs">Crafted with passion for leather</p>
+        </div>
+    </footer>
 
     <script src="js/jquery-4.1.0.min.js"></script>
 

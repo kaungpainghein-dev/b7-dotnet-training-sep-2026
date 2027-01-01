@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="./favicon.ico" sizes="32x32" />
   <title>Batch 7 student projects — .NET Training Sep 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -720,12 +721,12 @@
     <section class="intro" aria-labelledby="page-title">
       <div>
         <h1 id="page-title" class="intro-title">Batch 7 student projects</h1>
-        <p class="intro-sub">HTML, Tailwind CSS, and jQuery web apps built by the Sep 2026 .NET cohort</p>
+        <p class="intro-sub">HTML, Tailwind CSS, Bootstrap, and jQuery web apps built by the Sep 2026 .NET cohort</p>
       </div>
       <div class="intro-stats">
         <span>Sep 2026</span>
         <span class="stat-divider" aria-hidden="true"></span>
-        <span id="projectCount">3 projects</span>
+        <span id="projectCount">7 projects</span>
       </div>
     </section>
 
@@ -767,7 +768,7 @@
           <div class="stage-meta">
             <div class="stage-title-row">
               <span id="stageIndex" class="stage-index">01</span>
-              <h2 id="stageTitle" class="stage-title">GameShop</h2>
+              <h2 id="stageTitle" class="stage-title">Battleship</h2>
               <a id="stageAuthor" href="#" target="_blank" rel="noopener noreferrer" class="stage-author-link"></a>
             </div>
             <div id="stagePath" class="stage-path"></div>
@@ -846,16 +847,16 @@
 
     const PROJECTS = [
       {
-        id: 'gameshop',
-        title: 'GameShop',
-        pr: '#49',
-        student: 'Kaung Paing Hein',
-        github: 'kaungpainghein-dev',
-        description: 'Dashboard for consoles, games, bookings, sessions, customers, and loyalty points with localStorage CRUD',
-        tags: ['Tailwind v4', 'jQuery', 'localStorage'],
-        demoPath: './StudentProjects/GameShop/Html/',
-        displayPath: 'StudentProjects/GameShop/Html/',
-        sourcePath: 'StudentProjects/GameShop/Html',
+        id: 'battleship',
+        title: 'Battleship',
+        pr: '#47',
+        student: 'Nan Hsu Thet Paing',
+        github: 'nanhsuthetpaing',
+        description: 'Interactive Battleship board interface built with HTML, Tailwind CSS, and jQuery',
+        tags: ['HTML', 'Tailwind CSS', 'jQuery'],
+        demoPath: './StudentProjects/Battleship/Html%20Project/index.html',
+        displayPath: 'StudentProjects/Battleship/Html Project/',
+        sourcePath: 'StudentProjects/Battleship/Html%20Project',
       },
       {
         id: 'walletshop',
@@ -865,23 +866,87 @@
         github: 'swanhtetsoe-dev',
         description: 'Multi-page CRUD app covering wallets, users, sales entry, and sales reports',
         tags: ['Tailwind CSS', 'jQuery', 'CRUD'],
-        demoPath: './StudentProjects/WalletShop/WalletShopJQueryCrud/',
+        demoPath: './StudentProjects/WalletShop/WalletShopJQueryCrud/index.html',
         displayPath: 'StudentProjects/WalletShop/WalletShopJQueryCrud/',
         sourcePath: 'StudentProjects/WalletShop/WalletShopJQueryCrud',
       },
       {
-        id: 'battleship',
-        title: 'Battleship',
-        pr: '#47',
-        student: 'Nan Hsu Thet Paing',
-        github: 'nanhsuthetpaing',
-        description: 'Interactive Battleship board interface built with HTML, Tailwind CSS, and jQuery',
-        tags: ['HTML', 'Tailwind CSS', 'jQuery'],
-        demoPath: './StudentProjects/Battleship/Html%20Project/',
-        displayPath: 'StudentProjects/Battleship/Html Project/',
-        sourcePath: 'StudentProjects/Battleship/Html%20Project',
+        id: 'gameshop',
+        title: 'GameShop',
+        pr: '#49',
+        student: 'Kaung Paing Hein',
+        github: 'kaungpainghein-dev',
+        description: 'Dashboard for consoles, games, bookings, sessions, customers, and loyalty points with localStorage CRUD',
+        tags: ['Tailwind v4', 'jQuery', 'localStorage'],
+        demoPath: './StudentProjects/GameShop/Html/index.html',
+        displayPath: 'StudentProjects/GameShop/Html/',
+        sourcePath: 'StudentProjects/GameShop/Html',
       },
-    ];
+      {
+        "id": "readerclub",
+        "title": "ReaderClub",
+        "pr": "#51",
+        "student": "Wai Yan Lin",
+        "github": "waiyanlin-wonz",
+        "description": "Reader profiles, registration, book reviews, and loyalty pages with localStorage demos",
+        "tags": [
+          "Tailwind CSS",
+          "jQuery",
+          "localStorage"
+        ],
+        "demoPath": "./StudentProjects/ReaderClub/Html/pages/index.html",
+        "displayPath": "StudentProjects/ReaderClub/Html/pages/index.html",
+        "sourcePath": "StudentProjects/ReaderClub/Html"
+      },
+      {
+        "id": "bookmanagement",
+        "title": "BookManagement",
+        "pr": "#52",
+        "student": "Jue Jue",
+        "github": "AnnaGrace-J",
+        "description": "Focus Library pages for authors, books, orders, and loyalty rewards",
+        "tags": [
+          "HTML",
+          "Tailwind CSS",
+          "jQuery"
+        ],
+        "demoPath": "./StudentProjects/BookManagement/Examples/LoyaltyIntegration/HTML/index.html",
+        "displayPath": "StudentProjects/BookManagement/Examples/LoyaltyIntegration/HTML/index.html",
+        "sourcePath": "StudentProjects/BookManagement/Examples/LoyaltyIntegration/HTML"
+      },
+      {
+        "id": "khstore",
+        "title": "KhStore",
+        "pr": "#54",
+        "student": "Kaung Htet Naing",
+        "github": "juggerkaung",
+        "description": "Store record CRUD demo using jQuery and localStorage",
+        "tags": [
+          "Bootstrap",
+          "jQuery",
+          "localStorage"
+        ],
+        "demoPath": "./Sep2026.KaungHtetNaing.khstore/Html/html/crud.html",
+        "displayPath": "Sep2026.KaungHtetNaing.khstore/Html/html/crud.html",
+        "sourcePath": "Sep2026.KaungHtetNaing.khstore/Html"
+      },
+      {
+        "id": "coffeeshop",
+        "title": "Coffee Shop POS",
+        "pr": "#55",
+        "student": "Min Thant",
+        "github": "MinThant2004",
+        "description": "Coffee shop product management with add, edit, delete, and localStorage persistence",
+        "tags": [
+          "Tailwind CSS",
+          "jQuery",
+          "localStorage"
+        ],
+        "demoPath": "./StudentProjects/InventoryManagement/Html/index.html",
+        "displayPath": "StudentProjects/InventoryManagement/Html/index.html",
+        "sourcePath": "StudentProjects/InventoryManagement/Html"
+      },
+    ].sort((a, b) => Number(a.pr.slice(1)) - Number(b.pr.slice(1)));
 
     let filtered = [...PROJECTS];
     let selectedId = PROJECTS[0].id;

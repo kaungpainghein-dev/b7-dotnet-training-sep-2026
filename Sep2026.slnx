@@ -13,6 +13,7 @@
     <Project Path="Sep2026.WebApi/Sep2026.WebApi.csproj" Id="f86b5941-3b5b-4788-b37a-a959feec321b" />
     <Project Path="Sep2026.WinFormsApp/Sep2026.WinFormsApp.csproj" Id="05a68eec-1614-43ae-9e5c-d413e7602178" />
   </Folder>
+  <Folder Name="/StudentProjects/SupermarketPos/" />
   <Folder Name="/StudentProjects/SupermarketPos/NLayer/">
     <Project Path="StudentProjects/SupermarketPos/NLayer/DataAccess/HnitThitMayKyaw.SupermarketPos.NLayer.DataAccess.csproj" />
     <Project Path="StudentProjects/SupermarketPos/NLayer/Domain/HnitThitMayKyaw.SupermarketPos.NLayer.Domain.csproj" />
@@ -22,9 +23,11 @@
     <Project Path="StudentProjects/SupermarketPos/Original/Database/Sep2026.HnitThitMayKyaw.SupermarketPos.Database.csproj" />
     <Project Path="StudentProjects/SupermarketPos/Original/WebApi/Sep2026.HnitThitMayKyaw.SupermarketPos.WebApi.csproj" />
   </Folder>
+  <Folder Name="/StudentProjects/" />
   <Folder Name="/StudentProjects/MovieWatchlist/">
     <Project Path="StudentProjects/MovieWatchlist/WebApi/Sep2026.Panyooneain_Movie Watchlist System.csproj" />
   </Folder>
+  <Folder Name="/StudentProjects/RecipeAndPantryFinder/" />
   <Folder Name="/StudentProjects/RecipeAndPantryFinder/Original/">
     <Project Path="StudentProjects/RecipeAndPantryFinder/Original/Database/Sep2026.SwanHtetSoe.RecipeAndPantryFinder.database.csproj" />
     <Project Path="StudentProjects/RecipeAndPantryFinder/Original/WebApi/Sep2026.SwanHtetSoe.RecipeAndPantryFinder.csproj" />
@@ -36,4 +39,5 @@
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
   </Folder>
+  <Project Path="Sep2026.MvcApp/Sep2026.MvcApp.csproj" />
 </Solution>

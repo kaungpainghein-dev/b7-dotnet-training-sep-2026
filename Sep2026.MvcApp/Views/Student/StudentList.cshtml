@@ -1,0 +1,11 @@
+@model StudentResponse
+@{
+    ViewData["Title"] = "StudentList";
+    string testName = ViewBag.TestName;
+    string testName2 = ViewData["TestName2"].ToString()!;
+}
+
+<h1>@ViewData["Title"]</h1>
+<h2>@testName</h2>
+<h2>@testName2</h2>
+<h3>@Model.FullName</h3>

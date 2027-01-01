@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All Reviews | ReaderClub</title>
+    <link href="../css/output.css" rel="stylesheet">
+</head>
+
+<body class="min-h-screen bg-pearl">
+    <!-- header -->
+    <header class="border-b border-line bg-white">
+        <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4"><a
+                class="text-2xl font-bold text-forest" href="index.html">ReaderClub</a>
+            <div class="flex items-center gap-4 text-sm font-medium text-icon"><a href="profile.html">Profile</a><a
+                    href="write-review.html">Write Review</a><a href="login.html"
+                    onclick="localStorage.removeItem('currentReviewer')">Log out</a></div>
+        </nav>
+    </header>
+
+    <!-- Front page -->
+    <main class="mx-auto max-w-6xl px-4 py-8">
+        <!-- Hero Section -->
+        <section class="mb-8 rounded-2xl bg-[#E5F0E3] p-6 sm:p-8">
+            <p class="text-sm font-semibold tracking-wide text-icon">YOUR READING COMMUNITY</p>
+            <h1 class="mt-2 text-3xl font-bold text-forest sm:text-4xl">Discover. Read. Share.</h1>
+            <p class="mt-2 max-w-2xl text-body">Find new perspectives through books and reviews shared by our community.
+            </p>            
+        </section>
+         <!-- Loyalty Points -->
+        <section class="mb-8 rounded-2xl border border-line bg-white p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-muted">
+                        YOUR LOYALTY POINTS
+                    </p>
+
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <h2 id="loyaltyPoints" class="text-3xl font-bold text-forest">
+                            1
+                        </h2>
+
+                        <span class="text-sm text-muted">Point</span>
+                    </div>
+
+                    <p class="mt-1 text-sm text-muted">
+                        Thank you for being part of ReaderClub!
+                    </p>
+                </div>
+
+                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-pearl">
+                    <span class="text-3xl">🏆</span>
+                </div>
+            </div>
+        </section>
+        <!-- all review section -->
+        <div class="mb-5 flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-forest">All Reviews</h2><a href="write-review.html"
+                class="rounded-lg bg-leaf px-4 py-2 text-sm font-semibold text-white hover:bg-forest">+ Write Review</a>
+        </div>
+        <section id="reviewList" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3"></section>
+    </main>
+    <script src="../js/jquery-4.1.0.min.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/review.js"></script>
+    <script src="../js/loyalty.js"></script>
+</body>
+
+</html>

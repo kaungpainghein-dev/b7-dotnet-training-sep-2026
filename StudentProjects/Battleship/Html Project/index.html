@@ -10,112 +10,174 @@
         integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j"
         crossorigin="anonymous"></script>
 
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Share+Tech&display=swap">
+
     <style type="text/tailwindcss">
         @theme {
-            --color-paper: #f6f8f7;
-            --color-water: #cfe3e6;
-            --color-buff: #e9cf8f;
-            --color-ink: #17323f;
-            --color-hit: #c81e1e;
+            --font-title: Bungee, sans-serif;
+            --font-text: "Share Tech", sans-serif;
+            --color-sea: #007ca2;
+            --color-deep: #006a8a;
+            --color-foam: #52b5d4;
+            --color-navy: #0b3f55;
+            --color-gold: #ffd45c;
+            --color-hit: #d81e3a;
         }
 
         @layer components {
-            .btn { @apply cursor-pointer rounded border border-ink px-4 py-2 font-medium text-ink hover:bg-water focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50; }
-            .btn-main { @apply bg-ink text-white hover:bg-ink/85; }
-            .btn-danger { @apply border-hit text-hit hover:bg-hit/10; }
-            .btn[aria-pressed="true"] { @apply bg-ink text-white; }
-            .cell { @apply flex aspect-square items-center justify-center text-sm font-bold sm:text-base; }
-            .cell-open { @apply cursor-pointer hover:bg-white focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-ink; }
+            .title { @apply font-title text-3xl uppercase sm:text-2xl md:text-3xl lg:text-[2.6rem] lg:leading-12; }
+            .label { @apply mx-auto mb-1 w-3/5 py-0.5 text-center text-lg; }
+            .btn { @apply cursor-pointer bg-foam px-4 py-2 text-lg leading-6 text-navy hover:bg-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-foam; }
+            .btn-main { @apply bg-gold hover:bg-white disabled:hover:bg-gold; }
+            .btn-danger { @apply bg-hit text-white hover:bg-white hover:text-hit; }
+            .btn-small { @apply px-2 py-0 text-base; }
+            .btn[aria-pressed="true"] { @apply bg-gold; }
+
+            .board { @apply relative grid grid-cols-11; }
+            .board::before { @apply absolute top-1/11 right-0 bottom-0 left-1/11 outline-3 content-['']; }
+            .board-mine::before { @apply bg-navy/10 outline-white; }
+            .board-enemy::before { @apply bg-white/10 outline-navy/80; }
+
+            .number { @apply flex aspect-square items-center justify-center text-lg; }
+            .cell { @apply relative z-10 flex aspect-square items-center justify-center border-r border-b; }
+            .board-mine .cell { @apply border-white/50; }
+            .board-enemy .cell { @apply border-navy/40; }
+            .cell-open { @apply cursor-crosshair hover:bg-white/40 focus-visible:outline-3 focus-visible:outline-gold; }
+
+            .miss { @apply size-2/5 rounded-full border-3 border-white bg-foam; }
+            .hit { @apply flex size-3/5 items-center justify-center rounded-full border-2 border-white bg-hit text-sm leading-none font-bold text-white; }
         }
 
-        .cell-ok { @apply bg-buff ring-2 ring-inset ring-ink; }
+        .cell-ok { @apply bg-gold/80 ring-2 ring-inset ring-navy; }
         .cell-bad { @apply ring-2 ring-inset ring-hit; }
         .cell-start { @apply ring-4; }
+
+        @media (width >= 64rem) {
+            #gamePanel:has(.battle[hidden]) .mine { translate: -7.5rem; }
+        }
+
+        @media (width < 64rem) {
+            #gamePanel:has(.placing[hidden]) aside { order: 1; }
+        }
+
+        @media (width < 48rem) {
+            #gamePanel:has(.placing[hidden]) .enemy { order: -1; }
+        }
     </style>
 </head>
 
-<body class="bg-paper text-ink">
-    <div class="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+<body class="bg-deep font-text text-lg text-white">
+    <div class="min-h-screen bg-[url(img/ocean.svg)] bg-cover bg-top">
+        <div class="mx-auto grid max-w-[clamp(60rem,200vh-14rem,82rem)] gap-x-6 px-4 pt-4 pb-6 sm:px-8 sm:pt-8 lg:grid-cols-[13.5rem_1fr] lg:pt-5">
+            <div id="noGame" class="flex min-h-[calc(100vh-3.5rem)] flex-col items-center justify-center text-center lg:col-span-2">
+                <h1 class="font-title text-4xl text-gold uppercase [text-shadow:2px_3px_2px_#0b3f55] sm:text-6xl">You sunk my battleship!</h1>
+                <p class="mt-4 text-2xl">Hide your ships, then find and sink the enemy's.</p>
+                <p class="mt-8 text-xl">Click "New game" to start playing.</p>
+                <button type="button" class="btn btn-main btnNewGame mt-3 px-12 py-4 text-3xl">New game</button>
+                <div id="startShips" class="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-4" aria-hidden="true"></div>
 
-        <header class="flex flex-wrap items-center justify-between gap-4">
-            <h1 class="text-3xl font-bold">Battleship</h1>
-            <button type="button" class="btn btn-main" id="btnNewGame">New game</button>
-        </header>
-
-        <p id="noGame" class="mt-8">No game is open. Choose New game to start.</p>
-
-        <main id="gamePanel" class="mt-6" hidden>
-            <div class="flex flex-wrap items-center justify-between gap-3 border-y border-ink/20 py-3">
-                <strong id="gameTitle"></strong>
-                <div class="flex gap-2">
-                    <button type="button" class="btn" id="btnRestart">Restart</button>
-                    <button type="button" class="btn btn-danger" id="btnGiveUp">Give up</button>
-                </div>
+                <h2 class="mt-10 text-2xl text-gold">How to play</h2>
+                <ol class="mt-2 list-inside list-decimal text-left text-xl">
+                    <li>Place your 5 ships on your board.</li>
+                    <li>Click a cell on the opponent's board to fire.</li>
+                    <li>Sink all 5 enemy ships before the computer sinks yours.</li>
+                </ol>
             </div>
 
-            <h2 id="result" class="mt-4 rounded py-6 text-center text-4xl font-bold text-white" role="status" hidden></h2>
-            <p id="message" class="battle mt-4 min-h-12 text-lg" role="status"></p>
+            <main id="gamePanel" class="contents" hidden>
+                <header class="relative text-center lg:col-span-2">
+                    <div class="mb-3 text-right sm:absolute sm:top-0 sm:right-0 sm:mb-0">
+                        <button type="button" class="btn btn-main btnNewGame">New game</button>
+                    </div>
+                    <h1 class="title text-gold [text-shadow:2px_3px_2px_#0b3f55]">You sunk my battleship!</h1>
+                </header>
 
-            <div class="mt-5 grid grid-cols-1 gap-8 md:grid-cols-2">
-                <section class="placing">
-                    <h2 class="text-xl font-semibold">Place your ships</h2>
+                <div class="mt-1 flex min-h-14 items-start justify-center gap-2 text-center text-xl md:min-h-8 lg:col-span-2">
+                    <p id="previewHint" class="placing" role="status"></p>
+                    <p id="message" class="battle" role="status"></p>
+                    <span class="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-gold text-sm text-navy" aria-hidden="true">i</span>
+                </div>
 
-                    <table class="mt-3 w-full text-left">
+                <aside class="mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-3 lg:mt-13">
+                    <table class="w-full">
                         <tbody id="tbShips"></tbody>
                     </table>
 
-                    <div class="mt-5 flex flex-wrap items-center gap-2">
-                        <span class="mr-2">Direction</span>
+                    <div class="placing mt-4 grid grid-cols-2 gap-2">
                         <button type="button" class="btn" id="btnRight" aria-pressed="true" onclick="setDirection(true)">→ Right</button>
                         <button type="button" class="btn" id="btnDown" aria-pressed="false" onclick="setDirection(false)">↓ Down</button>
                     </div>
 
-                    <button type="button" class="btn mt-6" id="btnRandom">Place all ships at random and start</button>
-                </section>
+                    <ul class="battle mt-4 flex flex-wrap gap-x-5 gap-y-2" aria-label="Board legend">
+                        <li class="flex items-center gap-2"><span class="flex size-8 items-center justify-center"><span class="miss"></span></span>Miss</li>
+                        <li class="flex items-center gap-2"><span class="flex size-8 items-center justify-center"><span class="hit">×</span></span>Hit</li>
+                    </ul>
+                </aside>
 
-                <section class="battle">
-                    <h2 class="text-xl font-semibold">Enemy board</h2>
-                    <p id="enemyHint" class="mt-1"></p>
-                    <div id="enemyBoard" class="mt-3 grid grid-cols-11 gap-px"></div>
-                </section>
-
-                <section>
-                    <h2 class="text-xl font-semibold">Your board</h2>
-                    <p id="yourHint" class="battle mt-1"></p>
-                    <p id="previewHint" class="placing mt-1 min-h-12 md:min-h-6" role="status"></p>
-                    <div id="yourBoard" class="mt-3 grid grid-cols-11 gap-px"></div>
-                    <div class="placing mt-4 flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-main" id="btnSave">Save ship</button>
-                        <button type="button" class="btn" id="btnCancelEdit">Cancel</button>
-                        <button type="button" class="btn btn-main" id="btnStart">Start battle</button>
+                <div class="relative mt-5 grid gap-x-7 gap-y-8 md:flex md:justify-center lg:col-start-2 lg:row-start-3 lg:mt-3">
+                    <div id="result" class="absolute top-8 left-1/2 z-20 mt-[54%] w-max max-w-full -translate-1/2 border-4 border-white px-8 py-5 text-center shadow-2xl sm:px-14 md:mt-[27%]" role="status" hidden>
+                        <h2 id="resultText" class="font-title text-3xl uppercase sm:text-5xl"></h2>
+                        <div class="mt-4 flex justify-center gap-2">
+                            <button type="button" class="btn btnNewGame">New game</button>
+                            <button type="button" class="btn btnRestart">Restart</button>
+                        </div>
+                        <button type="button" class="absolute top-0 right-0 size-9 cursor-pointer text-2xl leading-none hover:bg-white hover:text-navy" aria-label="Close and see the boards" onclick="$('#result').prop('hidden', true)">×</button>
                     </div>
-                </section>
-            </div>
 
-            <ul class="battle mt-6 flex flex-wrap gap-x-5 gap-y-2" aria-label="Board legend">
-                <li class="flex items-center gap-2"><span class="cell size-6 bg-water"></span>Unknown</li>
-                <li class="flex items-center gap-2"><span class="cell size-6 bg-water">•</span>Miss</li>
-                <li class="flex items-center gap-2"><span class="cell size-6 bg-buff"></span>Ship</li>
-                <li class="flex items-center gap-2"><span class="cell size-6 bg-hit text-white">×</span>Hit</li>
-                <li class="flex items-center gap-2"><span class="cell size-6 bg-ink text-white">×</span>Sunk</li>
-            </ul>
-        </main>
+                    <section class="mine md:w-1/2">
+                        <div class="pl-[9.09%]"><h2 class="label bg-foam text-navy">My ships</h2></div>
+                        <div id="yourBoard" class="board board-mine"></div>
+                        <div class="mt-3 pl-[9.09%]">
+                            <p id="yourHint" class="battle"></p>
+                            <div class="placing flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-main" id="btnSave">Save ship</button>
+                                <button type="button" class="btn" id="btnCancelEdit">Cancel</button>
+                                <button type="button" class="btn btn-main" id="btnStart">Start battle</button>
+                                <button type="button" class="btn" id="btnRandom">Place at random and start</button>
+                            </div>
+                        </div>
+                    </section>
 
-        <section id="gamesPanel" class="mt-12" hidden>
-            <h2 class="text-xl font-semibold">Your games</h2>
-            <table class="mt-2 w-full text-left">
-                <thead class="border-b border-ink/30">
-                    <tr>
-                        <th class="p-2">No.</th>
-                        <th class="p-2">Status</th>
-                        <th class="p-2">Shots</th>
-                        <th class="p-2"></th>
-                    </tr>
-                </thead>
-                <tbody id="tbDataTable"></tbody>
-            </table>
-        </section>
+                    <div class="placing md:absolute md:top-13 md:right-0 md:w-1/4 md:pl-6 lg:w-54 lg:pl-0">
+                        <h2 class="text-2xl text-gold">What to do</h2>
+                        <ol class="mt-1 list-decimal space-y-2 pl-5">
+                            <li>Choose Right or Down.</li>
+                            <li>Click a cell on your board.</li>
+                            <li>Click "Save ship".</li>
+                            <li>Place all 5 ships, then click "Start battle".</li>
+                        </ol>
+                        <p class="mt-4">In a hurry? Click "Place at random and start".</p>
+                    </div>
+
+                    <section class="enemy battle md:w-1/2">
+                        <div class="pl-[9.09%]"><h2 class="label bg-navy/70">Opponent's ships</h2></div>
+                        <div id="enemyBoard" class="board board-enemy"></div>
+                        <p id="enemyHint" class="battle mt-3 pl-[9.09%]"></p>
+                    </section>
+                </div>
+
+                <div id="playButtons" class="mt-3 flex justify-center gap-2 lg:col-start-2 lg:row-start-4">
+                    <button type="button" class="btn btnRestart">Restart</button>
+                    <button type="button" class="btn btn-danger" id="btnGiveUp">Give up</button>
+                </div>
+            </main>
+        </div>
     </div>
+
+    <section id="gamesPanel" class="mx-auto max-w-[clamp(60rem,200vh-14rem,82rem)] px-4 py-8 sm:px-8 lg:pl-[17rem]" hidden>
+        <h2 class="text-2xl text-gold">Your games</h2>
+        <table class="mt-2 w-full text-left">
+            <thead class="border-b border-white/50">
+                <tr>
+                    <th class="p-2 font-normal">No.</th>
+                    <th class="p-2 font-normal">Status</th>
+                    <th class="p-2 font-normal">Shots</th>
+                    <th class="p-2"></th>
+                </tr>
+            </thead>
+            <tbody id="tbDataTable"></tbody>
+        </table>
+    </section>
 
     <script src="js/jquery-4.1.0.min.js"></script>
 
@@ -130,6 +192,8 @@
             { type: "Destroyer", size: 2 }
         ];
 
+        const _rowNames = "ABCDEFGHIJ";
+
         let gameIndex = getGames().length - 1;
         let editIndex = null;
         let selectedType = null;
@@ -137,9 +201,13 @@
         let selectedCol = null;
         let isHorizontal = true;
 
+        for (let i = 0; i < _fleet.length; i++) {
+            $('#startShips').append(`<div style="width: ${_fleet[i].size * 2.5}rem">${drawShip(_fleet[i].size, true, false)}</div>`);
+        }
+
         loadData();
 
-        $('#btnNewGame').click(function () {
+        $('.btnNewGame').click(function () {
             let games = getGames();
             games.push(newGame());
             saveGames(games);
@@ -177,15 +245,14 @@
             startBattle(game);
         })
 
-        $('#btnRestart').click(function () {
+        $('.btnRestart').click(function () {
             let isRestart = confirm("Restart this game? All ships and shots will be cleared.");
             if (!isRestart) {
                 return;
             }
 
             saveGame(newGame());
-            clearShipForm();
-            loadData();
+            openGame(gameIndex);
         })
 
         $('#btnGiveUp').click(function () {
@@ -199,6 +266,7 @@
             game.message = "You gave up. The enemy board now shows where the ships were.";
             saveGame(game);
             loadData();
+            $('#result')[0].scrollIntoView({ block: "nearest" });
         })
 
         function loadData() {
@@ -207,6 +275,7 @@
             let game = getCurrentGame();
             $('#noGame').prop('hidden', game != null);
             $('#gamePanel').prop('hidden', game == null);
+
             if (game == null) {
                 return;
             }
@@ -217,25 +286,24 @@
 
             $('.placing').prop('hidden', !isPlacing);
             $('.battle').prop('hidden', isPlacing);
-            $('#btnGiveUp').prop('hidden', !isPlaying);
-
-            $('#gameTitle').text(`Game ${gameIndex + 1}: ${game.status}`);
-            $('#message').text(game.message);
+            $('#playButtons').prop('hidden', !isPlaying);
 
             const isWon = game.status == "Won";
             const isLost = game.status == "Lost";
-            $('#result').prop('hidden', !isWon && !isLost);
-            $('#result').text(isWon ? "You win!" : "You lose!");
-            $('#result').toggleClass("bg-ink", isWon).toggleClass("bg-hit", isLost);
+            $('#result').prop('hidden', !isFinished);
+            $('#result').toggleClass("bg-gold text-navy", isWon).toggleClass("bg-hit", !isWon);
+            $('#resultText').text(isWon ? "You win!" : isLost ? "You lose!" : "You gave up");
 
+            $('#message').text(game.message);
             $('#enemyHint').text(`${shipsLeft(game.computerShips)} of 5 ships left. Shots used: ${game.playerShots.length}`);
             $('#yourHint').text(`${shipsLeft(game.playerShips)} of 5 ships left`);
 
             drawBoard('enemy', game.computerShips, game.playerShots, isFinished, isPlaying ? "fire" : null);
             drawBoard('your', game.playerShips, game.computerShots, true, isPlacing ? "chooseCell" : null);
 
+            loadShips(game.playerShips, isPlacing);
+
             if (isPlacing) {
-                loadShips(game.playerShips);
                 showPreview();
             }
         }
@@ -250,15 +318,15 @@
                 const game = games[i];
 
                 let trRow = `
-                            <tr class="border-b border-ink/15 ${i == gameIndex ? 'bg-water/50' : ''}">
+                            <tr class="border-b border-white/20 ${i == gameIndex ? 'bg-white/15' : ''}">
                                 <td class="p-2">${i + 1}</td>
                                 <td class="p-2">${game.status}</td>
                                 <td class="p-2">${game.playerShots.length}</td>
                                 <td class="p-2 text-right">
-                                    <button type="button" class="btn px-2 py-1" onclick="openGame(${i})">
+                                    <button type="button" class="btn btn-small" onclick="openGame(${i})">
                                         Open
                                     </button>
-                                    <button type="button" class="btn btn-danger px-2 py-1" onclick="deleteGame(${i})">
+                                    <button type="button" class="btn btn-danger btn-small" onclick="deleteGame(${i})">
                                         Delete
                                     </button>
                                 </td>
@@ -268,7 +336,7 @@
             }
         }
 
-        function loadShips(playerShips) {
+        function loadShips(playerShips, isPlacing) {
             const nextShip = _fleet.find(f => !playerShips.some(s => s.type == f.type));
             if (selectedType == null && nextShip != null) {
                 selectedType = nextShip.type;
@@ -282,25 +350,33 @@
 
             for (let i = 0; i < _fleet.length; i++) {
                 const type = _fleet[i].type;
-                const isSelected = type == selectedType;
+                const isSelected = isPlacing && type == selectedType;
                 const index = playerShips.findIndex(s => s.type == type);
 
                 let buttons = "";
-                if (index != -1 && !isSelected) {
+                if (isPlacing && index != -1 && !isSelected) {
                     buttons = `
-                                    <button type="button" class="btn px-2 py-1" onclick="editShip(${index})">
+                                    <button type="button" class="btn btn-small" onclick="editShip(${index})">
                                         Edit
                                     </button>
-                                    <button type="button" class="btn btn-danger px-2 py-1" onclick="deleteShip(${index})">
+                                    <button type="button" class="btn btn-danger btn-small" onclick="deleteShip(${index})">
                                         Delete
                                     </button>`;
                 }
 
+                const isSunk = index != -1 && playerShips[index].hits == playerShips[index].size;
+
                 let trRow = `
-                            <tr class="h-14 border-y border-ink/15 ${isSelected ? 'bg-ink text-white' : ''}">
-                                <td class="px-3 font-medium">${type}</td>
-                                <td>${`<span class="mr-px inline-block size-4 bg-buff"></span>`.repeat(_fleet[i].size)}</td>
-                                <td class="px-3 text-right">${buttons}</td>
+                            <tr class="${isSelected ? 'bg-navy/50 text-gold' : ''}">
+                                <td class="px-2 py-1">
+                                    <div class="grid min-h-6 grid-cols-[5rem_7rem_1fr] items-center gap-x-2 lg:grid-cols-[1fr_auto]">
+                                        ${type}
+                                        <div class="lg:order-last lg:col-span-2">
+                                            <div style="width: ${_fleet[i].size * 20}%">${drawShip(_fleet[i].size, true, isSunk)}</div>
+                                        </div>
+                                        <div class="flex h-6 items-center justify-end gap-1">${isSunk ? 'Sunk' : buttons}</div>
+                                    </div>
+                                </td>
                             </tr>`;
 
                 $('#tbShips').append(trRow);
@@ -310,41 +386,65 @@
         function drawBoard(side, ships, shots, showShips, clickFunction) {
             let html = `<div></div>`;
             for (let c = 0; c < _boardSize; c++) {
-                html += `<div class="cell font-normal">${c}</div>`;
+                html += `<div class="number">${c + 1}</div>`;
             }
 
             for (let r = 0; r < _boardSize; r++) {
-                html += `<div class="cell font-normal">${r}</div>`;
+                html += `<div class="number">${_rowNames[r]}</div>`;
 
                 for (let c = 0; c < _boardSize; c++) {
                     const ship = findShip(ships, r, c);
                     const shotIndex = shots.findIndex(s => s.row == r && s.col == c);
                     const isShot = shotIndex != -1;
+                    const isLastShot = isShot && shotIndex == shots.length - 1;
 
-                    let color = "bg-water";
+                    let mark = "";
                     let text = "";
 
                     if (isShot && ship == null) {
-                        text = "•";
+                        mark = `<span class="miss"></span>`;
+                        text = "miss";
                     } else if (isShot) {
-                        color = ship.hits == ship.size ? "bg-ink text-white" : "bg-hit text-white";
-                        text = "×";
-                    } else if (showShips && ship != null) {
-                        color = "bg-buff";
-                    }
-
-                    if (isShot && shotIndex == shots.length - 1) {
-                        color += " ring-2 ring-inset ring-ink";
+                        mark = `<span class="hit">×</span>`;
+                        text = ship.hits == ship.size ? "sunk" : "hit";
                     }
 
                     const click = clickFunction != null && !isShot ? `onclick="${clickFunction}(${r}, ${c})"` : "disabled";
 
-                    html += `<button type="button" id="${side}-${r}-${c}" class="cell ${color} ${click != 'disabled' ? 'cell-open' : ''}"
-                                aria-label="Row ${r}, column ${c} ${text}" ${click}>${text}</button>`;
+                    html += `<button type="button" id="${side}-${r}-${c}"
+                                class="cell ${isLastShot ? 'ring-3 ring-inset ring-gold' : ''} ${click != 'disabled' ? 'cell-open' : ''}"
+                                aria-label="${_rowNames[r]}${c + 1} ${text}" ${click}>${mark}</button>`;
+                }
+            }
+
+            for (const ship of ships) {
+                const isSunk = ship.hits == ship.size;
+                if (showShips || isSunk) {
+                    const width = ship.isHorizontal ? ship.size : 1;
+                    const height = ship.isHorizontal ? 1 : ship.size;
+
+                    html += `<div class="absolute" style="left: ${(ship.col + 1) / 11 * 100}%; top: ${(ship.row + 1) / 11 * 100}%;
+                                width: ${width / 11 * 100}%; height: ${height / 11 * 100}%">${drawShip(ship.size, ship.isHorizontal, isSunk)}</div>`;
                 }
             }
 
             $(`#${side}Board`).html(html);
+        }
+
+        function drawShip(size, isHorizontal, isSunk) {
+            const length = size * 40;
+            const viewBox = isHorizontal ? `0 0 ${length} 40` : `0 0 40 ${length}`;
+            const turn = isHorizontal ? "" : `translate(0 ${length}) rotate(-90)`;
+
+            return `<svg viewBox="${viewBox}" class="block w-full" aria-hidden="true">
+                        <g transform="${turn}" fill="none" stroke="#6b625c" stroke-width="1.5">
+                            <path d="M4 5H${length - 22}L${length - 3} 20L${length - 22} 35H4Z"
+                                fill="${isSunk ? '#7a1526' : '#262626'}" stroke="#e8f4f8" stroke-width="2" />
+                            <path d="M9 27H17V12H22V27H17M${length - 44} 11L${length - 34} 20L${length - 44} 29M${length - 36} 11L${length - 26} 20L${length - 36} 29" />
+                            <rect x="28" y="11" width="${size * 14 - 20}" height="18" />
+                            ${size > 3 ? `<rect x="${size * 14 + 16}" y="15" width="${size * 6 - 6}" height="10" />` : ''}
+                        </g>
+                    </svg>`;
         }
 
         function getGames() {
@@ -388,6 +488,7 @@
             gameIndex = index;
             clearShipForm();
             loadData();
+            window.scrollTo(0, 0);
         }
 
         function deleteGame(index) {
@@ -405,7 +506,7 @@
 
         function startBattle(game) {
             game.status = "Playing";
-            game.message = "Choose a cell on the enemy board to fire.";
+            game.message = "Click a cell on the opponent's board to fire. Sink all 5 ships to win.";
             saveGame(game);
             loadData();
         }
@@ -428,7 +529,7 @@
             $('#btnSave').prop('disabled', true);
 
             if (selectedType == null) {
-                $('#previewHint').text("All 5 ships are placed. You can start the battle.");
+                $('#previewHint').text(`All 5 ships are placed. Click "Start battle".`);
                 return;
             }
 
@@ -447,7 +548,7 @@
             $(`#your-${selectedRow}-${selectedCol}`).addClass("cell-start");
 
             $('#btnSave').prop('disabled', error != null);
-            $('#previewHint').text(error == null ? `The ${selectedType} fits here. Save it, or click another cell.` : error);
+            $('#previewHint').text(error == null ? `The ${selectedType} fits here. Click "Save ship", or click another cell.` : error);
         }
 
         function editShip(index) {
@@ -499,6 +600,8 @@
                 if (shipsLeft(game.playerShips) == 0) {
                     game.status = "Lost";
                     game.message += " All your ships are gone.";
+                } else {
+                    game.message += " Your turn.";
                 }
             }
 
@@ -506,7 +609,7 @@
             loadData();
 
             if (game.status != "Playing") {
-                $('#result')[0].scrollIntoView({ block: "center" });
+                $('#result')[0].scrollIntoView({ block: "nearest" });
             }
         }
 

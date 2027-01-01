@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Write Review | ReaderClub</title>
+    <link href="../css/output.css" rel="stylesheet">
+</head>
+
+<body class="min-h-screen bg-pearl px-4 py-8">
+    <main class="mx-auto max-w-2xl"><a href="index.html" class="font-medium text-icon">← Back to reviews</a>
+        <!-- review form -->
+        <section class="mt-5 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
+            <h1 class="text-2xl font-bold text-forest">Write a Review</h1>
+            <p class="mt-1 text-sm text-muted">Share your thoughts with the community.</p>
+            <form id="reviewForm" class="mt-6 space-y-5">
+                <div><label class="mb-1 block text-sm font-medium text-body" for="bookTitle">Book Title</label><input
+                        id="bookTitle" required
+                        class="w-full rounded-lg border border-line px-3 py-2 outline-none focus:border-icon"></div>
+                <div><label class="mb-1 block text-sm font-medium text-body" for="author">Author</label><input
+                        id="author" required
+                        class="w-full rounded-lg border border-line px-3 py-2 outline-none focus:border-icon"></div>
+                <div><label class="mb-1 block text-sm font-medium text-body" for="reviewTitle">Review
+                        Title</label><input id="reviewTitle" required
+                        class="w-full rounded-lg border border-line px-3 py-2 outline-none focus:border-icon"></div>
+                <div><label class="mb-1 block text-sm font-medium text-body" for="reviewContent">Review
+                        Content</label><textarea id="reviewContent" rows="6" required
+                        class="w-full rounded-lg border border-line px-3 py-2 outline-none focus:border-icon"></textarea>
+                </div><button type="submit"
+                    class="w-full rounded-xl bg-leaf px-4 py-3 font-semibold text-white hover:bg-forest">Publish
+                    Review</button>
+            </form>
+        </section>
+    </main>
+    <script src="../js/jquery-4.1.0.min.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/review.js"></script>
+</body>
+
+</html>

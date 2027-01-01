@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MT.PosSystem.NLayer.DataAccess/MT.PosSystem.NLayer.DataAccess.csproj" />
+  <Project Path="MT.PosSystem.NLayer.Domain/MT.PosSystem.NLayer.Domain.csproj" />
+  <Project Path="MT.PosSystem.NLayer/MT.PosSystem.NLayer.csproj" />
+</Solution>

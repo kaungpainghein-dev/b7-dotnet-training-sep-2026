@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rewards - Focus Library</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#191613] text-[#ede6dc] min-h-screen p-6">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl px-6 py-4 mb-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-serif font-bold">Loyalty & Rewards</h1>
+                <p class="text-xs text-[#a89b8c]">Check customer balance & claim rewards</p>
+            </div>
+            <div class="flex gap-2">
+                <a href="orders.html"
+                    class="text-sm bg-[#2d2722] hover:bg-[#3a322b] border border-[#463c33] text-[#ede6dc] px-4 py-2 rounded-lg">
+                    Orders
+                </a>
+                <a href="index.html"
+                    class="text-sm bg-[#2d2722] hover:bg-[#3a322b] border border-[#463c33] text-[#ede6dc] px-4 py-2 rounded-lg">
+                    Home
+                </a>
+            </div>
+        </div>
+
+        <!-- Check Balance Card -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl p-6 mb-6">
+            <h2 class="text-lg font-serif font-semibold mb-3">1. Customer Point Balance</h2>
+            <div class="flex flex-col md:flex-row gap-3 items-start md:items-center">
+                <input type="text" id="customerId" placeholder="Enter Customer ID (e.g. customer-123)"
+                    class="w-full md:w-80 bg-[#191613] border border-[#463c33] text-[#ede6dc] placeholder-[#786c5e] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                <button type="button" id="btnCheckBalance"
+                    class="bg-[#4a4b38] hover:bg-[#595a44] text-[#ede6dc] font-medium px-5 py-2 rounded-lg">
+                    Check Balance
+                </button>
+                <div id="balanceDisplay" class="text-sm text-[#c6a77e] font-semibold"></div>
+            </div>
+        </div>
+
+        <!-- Add / Edit Reward Form -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl p-6 mb-6">
+            <h2 class="text-lg font-serif font-semibold mb-3">2. Manage Rewards</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label for="rewardName" class="block text-sm text-[#d5c8b8] mb-2">Reward Name</label>
+                    <input type="text" id="rewardName" placeholder="e.g. FreePen"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] placeholder-[#786c5e] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                </div>
+                <div>
+                    <label for="pointCost" class="block text-sm text-[#d5c8b8] mb-2">Point Cost</label>
+                    <input type="number" id="pointCost" placeholder="e.g. 10"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] placeholder-[#786c5e] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                </div>
+                <div>
+                    <label for="stockQuantity" class="block text-sm text-[#d5c8b8] mb-2">Stock</label>
+                    <input type="number" id="stockQuantity" placeholder="e.g. 9"
+                        class="w-full bg-[#191613] border border-[#463c33] text-[#ede6dc] placeholder-[#786c5e] rounded-lg px-3 py-2 focus:outline-none focus:border-[#8c674a]">
+                </div>
+            </div>
+
+            <button type="button" id="btnSave"
+                class="bg-[#6b4c35] hover:bg-[#7c583c] text-[#ede6dc] font-medium px-5 py-2 rounded-lg">
+                Save
+            </button>
+        </div>
+
+        <!-- Rewards Table -->
+        <div class="bg-[#221e1a] border border-[#383028] rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-[#2b2520] text-[#d5c8b8] text-sm border-b border-[#383028]">
+                        <th class="px-4 py-3">Action</th>
+                        <th class="px-4 py-3">No.</th>
+                        <th class="px-4 py-3">Reward Name</th>
+                        <th class="px-4 py-3">Point Cost</th>
+                        <th class="px-4 py-3">Stock</th>
+                    </tr>
+                </thead>
+                <tbody id="tbDataTable" class="divide-y divide-[#302922]"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/jquery-4.1.0.min.js"></script>
+
+    <script>
+        const _tableName = "rewards";
+        let editIndex = null;
+
+        seedDefaultReward();
+        loadData();
+
+        function seedDefaultReward() {
+            if (localStorage.getItem(_tableName) == null) {
+                let initial = [{ rewardName: "FreePen", pointCost: 10, stockQuantity: 9 }];
+                localStorage.setItem(_tableName, JSON.stringify(initial));
+            }
+        }
+
+        $('#btnCheckBalance').click(function () {
+            const customerId = $('#customerId').val();
+            if (!customerId) {
+                alert("Please enter Customer ID.");
+                return;
+            }
+
+            let accounts = getAccounts();
+            let balance = accounts[customerId] ?? 0;
+            $('#balanceDisplay').text(`Current Balance: ${balance} pts`);
+        });
+
+        $('#btnSave').click(function () {
+            const _rewardName = $('#rewardName').val();
+            const _pointCost = parseInt($('#pointCost').val());
+            const _stock = parseInt($('#stockQuantity').val());
+
+            let rewards = getRewards();
+
+            if (editIndex == null) {
+                // save
+                rewards.push({
+                    rewardName: _rewardName,
+                    pointCost: _pointCost,
+                    stockQuantity: _stock
+                });
+            } else {
+                // update
+                rewards[editIndex] = {
+                    rewardName: _rewardName,
+                    pointCost: _pointCost,
+                    stockQuantity: _stock
+                };
+                editIndex = null;
+            }
+
+            localStorage.setItem(_tableName, JSON.stringify(rewards));
+
+            $('#rewardName').val("");
+            $('#pointCost').val("");
+            $('#stockQuantity').val("");
+
+            loadData();
+        });
+
+        function loadData() {
+            let rewards = getRewards();
+            $('#tbDataTable').html("");
+
+            for (let i = 0; i < rewards.length; i++) {
+                const reward = rewards[i];
+
+                let trRow = `
+                            <tr class="hover:bg-[#2a241f]">
+                                <td class="px-4 py-3">
+                                    <button type="button" class="bg-[#4a4b38] hover:bg-[#595a44] text-[#ede6dc] text-xs px-3 py-1 rounded mr-1" onclick="claimReward(${i})">
+                                        Claim
+                                    </button>
+                                    <button type="button" class="bg-[#6b4c35] hover:bg-[#7c583c] text-[#ede6dc] text-xs px-3 py-1 rounded mr-1" onclick="editReward(${i})">
+                                        Edit
+                                    </button>
+                                    <button type="button" class="bg-[#7b3b34] hover:bg-[#8e463e] text-[#ede6dc] text-xs px-3 py-1 rounded" onclick="deleteReward(${i})">
+                                        Delete
+                                    </button>
+                                </td>
+                                <td class="px-4 py-3 text-[#a89b8c]">${i + 1}</td>
+                                <td class="px-4 py-3 font-semibold">${reward.rewardName}</td>
+                                <td class="px-4 py-3 text-[#c6a77e]">${reward.pointCost} pts</td>
+                                <td class="px-4 py-3">${reward.stockQuantity}</td>
+                            </tr>`;
+
+                $('#tbDataTable').append(trRow);
+            }
+        }
+
+        function claimReward(index) {
+            const customerId = $('#customerId').val();
+            if (!customerId) {
+                alert("Please enter Customer ID above first.");
+                return;
+            }
+
+            let rewards = getRewards();
+            let reward = rewards[index];
+            let accounts = getAccounts();
+            let balance = accounts[customerId] ?? 0;
+
+            if (reward.stockQuantity <= 0) {
+                alert("Out of stock!");
+                return;
+            }
+            if (balance < reward.pointCost) {
+                alert(`Not enough points! Need ${reward.pointCost} pts, current balance is ${balance} pts.`);
+                return;
+            }
+
+            // Deduct points & stock
+            accounts[customerId] = balance - reward.pointCost;
+            reward.stockQuantity -= 1;
+
+            localStorage.setItem("loyaltyAccounts", JSON.stringify(accounts));
+            localStorage.setItem(_tableName, JSON.stringify(rewards));
+
+            $('#balanceDisplay').text(`Claimed ${reward.rewardName}! New Balance: ${accounts[customerId]} pts`);
+            loadData();
+        }
+
+        function getRewards() {
+            let rewards = [];
+            let existing = localStorage.getItem(_tableName);
+            if (existing != null) {
+                rewards = JSON.parse(existing);
+            }
+            return rewards;
+        }
+
+        function getAccounts() {
+            let accounts = {};
+            let existing = localStorage.getItem("loyaltyAccounts");
+            if (existing != null) {
+                accounts = JSON.parse(existing);
+            }
+            return accounts;
+        }
+
+        function editReward(index) {
+            let rewards = getRewards();
+            let reward = rewards[index];
+
+            $('#rewardName').val(reward.rewardName);
+            $('#pointCost').val(reward.pointCost);
+            $('#stockQuantity').val(reward.stockQuantity);
+
+            editIndex = index;
+        }
+
+        function deleteReward(index) {
+            let isDelete = confirm("are your sure want to delete?");
+            if (!isDelete) {
+                return;
+            }
+
+            let rewards = getRewards();
+            rewards.splice(index, 1);
+
+            localStorage.setItem(_tableName, JSON.stringify(rewards));
+            loadData();
+        }
+    </script>
+</body>
+
+</html>

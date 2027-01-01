@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DependencyInjection/DependencyInjection.csproj" />
+  <Project Path="TestBogus/TestBogus.csproj" Id="fc4b637c-035e-46e7-b515-788418fd6737" />
+</Solution>

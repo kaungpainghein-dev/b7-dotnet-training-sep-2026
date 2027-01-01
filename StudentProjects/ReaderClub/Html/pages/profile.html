@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile | ReaderClub</title>
+    <link href="../css/output.css" rel="stylesheet">
+</head>
+
+<body class="min-h-screen bg-pearl">
+    <header class="border-b border-line bg-white">
+        <nav class="mx-auto flex max-w-5xl justify-between px-4 py-4"><a class="text-2xl font-bold text-forest"
+                href="index.html">ReaderClub</a><a class="font-medium text-icon" href="index.html">All Reviews</a></nav>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-4 py-8">
+        <!-- profile section -->
+        <section class="rounded-2xl border border-line bg-white p-6 shadow-sm">
+            <div
+                class="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#E5F0E3] text-2xl font-bold text-icon">
+                R</div>
+            <h1 id="profileName" class="text-2xl font-bold text-forest">My Profile</h1>
+            <p id="profileEmail" class="mt-1 text-sm text-muted"></p>
+            <p id="profileDescription" class="mt-4 text-body"></p>
+            <div class="mt-6 rounded-xl bg-[#E5F0E3] p-4">
+                <p class="text-sm text-muted">My reviews</p>
+                <p id="myReviewCount" class="text-2xl font-bold text-forest">0</p>
+            </div>
+        </section>
+
+        <!-- reviews section -->
+        <h2 class="mb-4 mt-8 text-xl font-bold text-forest">My Reviews</h2>
+        <section id="myReviewList" class="space-y-3">
+            no reviews yet
+        </section>
+    </main>
+    <script src="../js/jquery-4.1.0.min.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/reviewer.js"></script>
+</body>
+
+</html>

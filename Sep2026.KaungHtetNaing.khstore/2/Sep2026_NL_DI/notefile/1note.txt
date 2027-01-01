@@ -1,0 +1,224 @@
+Can you go and check the project and it's build. You can use DependencyInject ( Scoped ) and IHttpCLientFactory, also use the NLayer Architecture.
+---
+
+Put those key in appsettings.json inside the 'ThirdPartyApi':
+
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "Testing" : "Mg Mg",
+  "ConnectionStrings": {
+    "DbConnection": "Server=.;Database=testdb;User ID=sa;Password=CONFIGURE_VIA_ENVIRONMENT;TrustServerCertificate=True;"
+  },
+  "ThirdPartyApi" {
+
+    //KoLinLoyaltyPointSystemApi
+    "ApiBaseUrl": "https://loyalty-point-system-two.vercel.app/api/v1",
+
+
+
+  }
+}
+
+---
+
+Event key is PURCHASE.
+
+[ 
+
+I think you can read about that point system in here to understand how that's point are work:
+
+https://loyalty-point-system-two.vercel.app/api-reference#description/introduction
+
+]
+
+---
+
+You can check how it's work in this url : https://loyalty-point-system-two.vercel.app/api-workflow
+
+Request in here:
+https://loyalty-point-system-two.vercel.app/api/v1/events/process
+
+---
+POST
+https://loyalty-point-system-two.vercel.app/api/v1/events/process
+{
+  "externalUserId": "customer-123",
+  "fullName": "Alex Rivera",
+  "mobile": "09912345678",
+  "email": "alex@example.com",
+  "eventKey": "PURCHASE",
+  "customerAmount": 750,
+  "referenceId": "order-123"
+}
+---
+then will response : 
+
+{
+  "currentBalance": 75
+}
+
+---
+
+Award points: required and optional fields
+Required headers: x-system-id and x-api-key. Send Content-Type: application/json for JSON requests.
+
+Field	Requirement	Details
+externalUserId	Required	Customer ID in your system.
+eventKey	Required	Must match a published point rule in your shop.
+fullName	Optional	Saved for a new customer or when the saved name is missing.
+mobile	Optional	You can omit it. Saved when a new customer is created; does not update an existing customer's mobile number.
+email	Optional	You can omit it. Saved when a new customer is created; does not update an existing customer's email.
+customerAmount	Optional	Send the purchase amount for Ratio and Percentage rules. Omitting both customerAmount and eventValue uses zero. Flat rules do not need it.
+referenceId	Optional	Strongly recommended: use a stable order reference to prevent duplicate points on retries.
+eventValue	Optional	Legacy alias for customerAmount. If both are sent, their values must match.
+description	Optional	Optional note about the points event.
+metadata	Optional	Optional extra data for the event.
+---
+
+
+II. 
+Look up balance
+When the customer opens their loyalty balance, look up the same customer ID and display currentBalance.
+
+Request
+
+GET
+https://loyalty-point-system-two.vercel.app/api/v1/accounts/lookup/customer-123
+No request body
+
+---
+
+Example response
+200 OK
+{
+  "accountId": "00000000-0000-4000-8000-000000000002",
+  "externalUserId": "customer-123",
+  "fullName": "Alex Rivera",
+  "currentBalance": 75,
+  "lifetimePoints": 75
+}
+
+---
+
+III. List Rewards:
+
+Request
+
+GET
+https://loyalty-point-system-two.vercel.app/api/v1/rewards/active
+No request body
+
+---
+Example response
+200 OK
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "systemId": "your-system-id",
+    "name": "Free coffee",
+    "description": "One regular coffee",
+    "pointCost": 50,
+    "stockQuantity": 10,
+    "isActive": true
+  }
+]
+---
+
+IV. Claim reward
+POST
+
+Claim reward
+Submit the customer ID, selected reward ID, and a claim reference. The API reserves the reward and deducts 50 points.
+
+
+
+Request
+
+POST
+https://loyalty-point-system-two.vercel.app/api/v1/redemption/claim
+{
+  "externalUserId": "customer-123",
+  "rewardId": "00000000-0000-4000-8000-000000000001",
+  "referenceId": "claim-123"
+}
+---
+Example response
+200 OK
+{
+  "success": true
+}
+---
+
+So, these four API End point to hit are the main.
+
+
+---
+
+For now, we might need some tables so I think you need to 
+create a sql query for me then I can run in database.
+
+Tables rule:
+
+All table should be start with 'tbl' and they all have 
+IsDelete, CreatedAt , UpdatedAt, Rowversion.
+
+---
+
+So, when customer buy the product then the customer will 
+received the point and they can claim them too when they want
+to.
+
+Also, verify the condition, if the customer purchase 
+the food/ drink then they will received the point.
+I already set the price in price table.
+For now only this table exist :
+
+SELECT TOP (1000) [khstoreid]
+      ,[food]
+      ,[drink]
+      ,[price]
+  FROM [testdb].[dbo].[tb_khstore]
+
+
+I think we might need other table such as tbl_customer, tbl_order ( there should be also referenceId - which has 
+to be unique so use this format:
+"yyyyMMdd"+"_"+ "sequence number ( like ID which do the 
+autoincrement )" ) 
+.
+fullname will be our 'Customer name' ( probably in tbl_customer table - so need to definitely add
+'customername' column).
+customer amount is the amount that customer use so add
+( 'customerpurchaseamount')
+
+I can't think whether to store or not about other fields in 
+request / response such as :
+
+response : current balance ( eg: 75 ),
+Claim Rewards 
+Event Key ( Such as "PURCHASE" - this also set up in 
+that third party api ).
+
+
+---
+
+Did you get the scope ? If you don't mind you can ask me 
+any questions so you can confirm more.
+They are also have to test with swagger, also by healthcheck too ( URL:.../.../health ) so once the app run then 
+get to the swagger page and I think we have to separate with
+
+Award points
+LookUup balance
+List rewards
+Claim reward
+
+so we can test those just by putting.
+
+
+
+
