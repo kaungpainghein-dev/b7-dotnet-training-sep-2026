@@ -1,7 +1,5 @@
 using System.Net.Mime;
-using Azure.Core;
 using Microsoft.Extensions.Configuration;
-using Sep2026.GameShop.Domain.Features.LoyaltyPointFeature;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
 using Sep2026.GameShop.Domain.Shared.Utils;
 
@@ -119,7 +117,7 @@ public class PointSystemClient : IPointSystemClient
                 string errorMessage = string.IsNullOrWhiteSpace(errorObject?.Error)
                     ? $"Fail to process.There was an error with status code {response.StatusCode}"
                     : errorObject.Error;
-                throw new PointSystemServiceException("Couldn't request the loyalty point system service", PointSystemServiceFailure.ApiError);
+                throw new PointSystemServiceException(errorMessage, PointSystemServiceFailure.ApiError);
             }
 
             return response;
@@ -138,7 +136,7 @@ public class PointSystemClient : IPointSystemClient
         bool isEnabled = Convert.ToBoolean(_configuration["LoyaltyPointSystem:IsEnabled"]);
 
         if (isEnabled == false)
-            throw new PointSystemServiceException("Loyalty point system api is disabled in appsettings.json.Make it 'IsEnable : true'", PointSystemServiceFailure.IsNotEnabled);
+            throw new PointSystemServiceException("Loyalty point system api is disabled in appsettings.json. Make it 'IsEnabled : true'", PointSystemServiceFailure.IsNotEnabled);
 
         TResponse? result = null;
         switch (pointSystemEndpoints)

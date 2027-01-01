@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShop.Database.GameShopAppDbContext;
-using Sep2026.GameShop.Domain.Shared.Utils;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
 

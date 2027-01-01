@@ -6,84 +6,83 @@ using Sep2026.GameShop.Domain.Features.GameFeature;
 using Sep2026.GameShop.Api.Controllers;
 using Sep2026.GameShop.Domain.Features;
 
-namespace Sep2026.GameShop.Api.Controllers
+namespace Sep2026.GameShop.Api.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class GamesController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class GamesController : ControllerBase
+    private readonly IGameService _gameService;
+    public GamesController(IGameService gameService)
     {
-        private readonly IGameService _gameService;
-        public GamesController(IGameService gameService)
-        {
 
-            _gameService = gameService;
+        _gameService = gameService;
+    }
+
+    // GET all games
+    [HttpGet]
+    public async Task<IActionResult> GetAllGames()
+    {
+        List<GameResponse> response = await _gameService.GetAllGamesAsync();
+        return Ok(response);
+    }
+
+    // GET game by Id
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetGameById(int id)
+    {
+        try
+        {
+            GameResponse response = await _gameService.GetGameByIdAsync(id);
+            return Ok(response);
         }
-
-        // GET all games
-        [HttpGet]
-        public async Task<IActionResult> GetAllGames()
+        catch (GameShopServiceException ex)
         {
-            List<GameResponse> response = await _gameService.GetAllGamesAsync();
+            return ex.ToActionResult();
+        }
+    }
+
+    // POST create game
+    [HttpPost]
+    public async Task<IActionResult> CreateGame(CreateGameRequest createRequest)
+    {
+        try {
+            var response = await _gameService.CreateGameAsync(createRequest);
             return Ok(response);
         }
 
-        // GET game by Id
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetGameById(int id)
+        catch (GameShopServiceException ex)
         {
-            try
-            {
-                GameResponse response = await _gameService.GetGameByIdAsync(id);
-                return Ok(response);
-            }
-            catch (GameShopServiceException ex)
-            {
-                return ex.ToActionResult();
-            }
+            return ex.ToActionResult();
         }
+    }
 
-        // POST create game
-        [HttpPost]
-        public async Task<IActionResult> CreateGame(CreateGameRequest createRequest)
+    // PATCH update game
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> UpdateGame(int id, UpdateGameRequest updateRequest)
+    {
+        try
         {
-            try {
-                var response = await _gameService.CreateGameAsync(createRequest);
-                return Ok(response);
-            }
-
-            catch (GameShopServiceException ex)
-            {
-                return ex.ToActionResult();
-            }
+            var response = await _gameService.UpdateGameAsync(id, updateRequest);
+            return Ok(response);
         }
-
-        // PATCH update game
-        [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateGame(int id, UpdateGameRequest updateRequest)
+        catch (GameShopServiceException ex)
         {
-            try
-            {
-                var response = await _gameService.UpdateGameAsync(id, updateRequest);
-                return Ok(response);
-            }
-            catch (GameShopServiceException ex)
-            {
-                return ex.ToActionResult();
-            }
+            return ex.ToActionResult();
         }
+    }
 
-        // DELETE game (default soft delete)
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteGame(int id, [FromQuery] bool isHardDelete = false)
+    // DELETE game (default soft delete)
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteGame(int id, [FromQuery] bool isHardDelete = false)
+    {
+        try {
+            await _gameService.DeleteGameAsync(id, isHardDelete);
+            return Ok("Successfully deleted");
+        }
+        catch (GameShopServiceException ex)
         {
-            try {
-                await _gameService.DeleteGameAsync(id, isHardDelete);
-                return Ok("Successfully deleted");
-            }
-            catch (GameShopServiceException ex)
-            {
-                return ex.ToActionResult();
-            }
+            return ex.ToActionResult();
         }
     }
 }

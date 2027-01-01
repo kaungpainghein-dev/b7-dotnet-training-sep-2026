@@ -8,80 +8,79 @@ using Sep2026.GameShop.Domain.Features.GameConsoleCategoryFeature;
 using Sep2026.GameShop.Api.Controllers;
 using Sep2026.GameShop.Domain.Features;
 
-namespace Sep2026.GameShop.Api.Controllers
+namespace Sep2026.GameShop.Api.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class ConsoleCategoriesController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ConsoleCategoriesController : ControllerBase
+    private readonly IGameConsoleCategoryService _gameConsoleCategoryService;
+    public ConsoleCategoriesController(IGameConsoleCategoryService gameConsoleCategoryService)
     {
-        private readonly IGameConsoleCategoryService _gameConsoleCategoryService;
-        public ConsoleCategoriesController(IGameConsoleCategoryService gameConsoleCategoryService)
+        _gameConsoleCategoryService = gameConsoleCategoryService;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAllConsoleCategories()
+    {
+        var categories = await _gameConsoleCategoryService.GetAllGameConsoleCategoriesAsync();
+        return Ok(categories);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetConsoleCategoryById(int id)
+    {
+        var category = await _gameConsoleCategoryService.GetGameConsoleCategoryByIdAsync(id);
+        if (category is null)
         {
-            _gameConsoleCategoryService = gameConsoleCategoryService;
+            return NotFound();
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllConsoleCategories()
+        return Ok(category);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateConsoleCategory(CreateConsoleCategoryRequest createRequest)
+    {
+        try
         {
-            var categories = await _gameConsoleCategoryService.GetAllGameConsoleCategoriesAsync();
-            return Ok(categories);
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetConsoleCategoryById(int id)
-        {
-            var category = await _gameConsoleCategoryService.GetGameConsoleCategoryByIdAsync(id);
-            if (category is null)
-            {
-                return NotFound();
-            }
-
-            return Ok(category);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateConsoleCategory(CreateConsoleCategoryRequest createRequest)
-        {
-            try
-            {
-                var response = await _gameConsoleCategoryService.CreateCosoleCategoryAsync(createRequest);
-                return Ok(response);
-
-            }
-            catch (GameShopServiceException ex)
-            {
-                return ex.ToActionResult();
-
-            }
-        }
-
-        [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateCategory(int id, UpdateConsoleCategoryRequest updateRequest)
-        {
-            try
-            {
-                var response = await _gameConsoleCategoryService.UpdateConsoleCategoryAsync(id, updateRequest);
-                return Ok(response);
-            }
-            catch (GameShopServiceException ex)
-            {
-                return ex.ToActionResult();
-            }
-        }
-        //delete
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteCategory(int id, [FromQuery] bool isHardDelete = false)
-        {
-            try
-            {
-                await _gameConsoleCategoryService.DeleteConsoleCategoryAsync(id, isHardDelete);
-                return Ok("Successfully deleted");
-            }
-            catch (GameShopServiceException ex)
-            {
-                return ex.ToActionResult();
-            }
+            var response = await _gameConsoleCategoryService.CreateCosoleCategoryAsync(createRequest);
+            return Ok(response);
 
         }
+        catch (GameShopServiceException ex)
+        {
+            return ex.ToActionResult();
+
+        }
+    }
+
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> UpdateCategory(int id, UpdateConsoleCategoryRequest updateRequest)
+    {
+        try
+        {
+            var response = await _gameConsoleCategoryService.UpdateConsoleCategoryAsync(id, updateRequest);
+            return Ok(response);
+        }
+        catch (GameShopServiceException ex)
+        {
+            return ex.ToActionResult();
+        }
+    }
+    //delete
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteCategory(int id, [FromQuery] bool isHardDelete = false)
+    {
+        try
+        {
+            await _gameConsoleCategoryService.DeleteConsoleCategoryAsync(id, isHardDelete);
+            return Ok("Successfully deleted");
+        }
+        catch (GameShopServiceException ex)
+        {
+            return ex.ToActionResult();
+        }
+
     }
 }
