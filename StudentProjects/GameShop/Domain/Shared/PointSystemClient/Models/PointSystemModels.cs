@@ -35,7 +35,7 @@ public class CustomAddPointRequest
     public string ReferenceId { get; set; } = "";
 }
 
-public class ViewBalanceResponse : PointSystemResponse
+public class ViewBalanceResponse
 {
     public string AccountId { get; set; } = "";
     public string ExternalUserId { get; set; } = "";
@@ -44,7 +44,7 @@ public class ViewBalanceResponse : PointSystemResponse
     public int LifetimePoints { get; set; } = 0;
 }
 
-public class ViewRewardsResponse : PointSystemResponse
+public class ViewRewardsResponse
 {
     public string Id { get; set; } = "";
     public string SystemId { get; set; } = "";

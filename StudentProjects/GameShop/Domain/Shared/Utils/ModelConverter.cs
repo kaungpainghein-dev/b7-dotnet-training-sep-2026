@@ -120,7 +120,7 @@ public static class ModelConverter
             IsDeleted = session.IsDeleted,
         };
     }
-    public static GameSessionResponse ToGameSessionResponseWithMessage(GameSession session,string pointSystemMessage)
+    public static GameSessionResponse ToGameSessionResponseWithPointMessage(GameSession session,string pointSystemMessage)
     {
         return new GameSessionResponseWithPointMessage
         {

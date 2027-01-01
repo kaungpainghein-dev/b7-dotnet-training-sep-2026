@@ -269,9 +269,9 @@ public class GameSessionService : IGameSessionService
             ReferenceId = $"game-session-{newGameSession.Id}"
         };
 
-        string loyaltyMessage = await _pointSystemService.AddPointAsync(processEventRequest);
+        var pointResponse = await _pointSystemService.AddPointAsync(processEventRequest);
         #endregion
-        var response = ModelConverter.ToGameSessionResponseWithMessage(newGameSession, loyaltyMessage);
+        var response = ModelConverter.ToGameSessionResponseWithPointMessage(newGameSession, pointResponse.Message);
         return response;
 
     }

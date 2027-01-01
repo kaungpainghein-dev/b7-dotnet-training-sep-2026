@@ -1,4 +1,5 @@
 using System.Net.Mime;
+using System.Reflection.Metadata.Ecma335;
 using Microsoft.Extensions.Configuration;
 using Sep2026.GameShop.Domain.Shared.PointSystemClient.Models;
 using Sep2026.GameShop.Domain.Shared.Utils;
@@ -43,7 +44,9 @@ public class PointSystemClient : IPointSystemClient
 
         HttpResponseMessage response = await SendAsync(httpRequestMessage);
         string responseJson = await response.Content.ReadAsStringAsync();
-        return ModelConverter.ToObjectResponse<AddPointResponse>(responseJson);
+        var result = ModelConverter.ToObjectResponse<AddPointResponse>(responseJson);
+        result.IsSuccess = true;
+        return result;
     }
     //ViewBalance
     private async Task<ViewBalanceResponse> ViewBalance(string externalUserId)
@@ -73,7 +76,8 @@ public class PointSystemClient : IPointSystemClient
 
         HttpResponseMessage response = await SendAsync(request);
         string responseJson = await response.Content.ReadAsStringAsync();
-        return ModelConverter.ToObjectResponse<List<ViewRewardsResponse>>(responseJson);
+        var result = ModelConverter.ToObjectResponse<List<ViewRewardsResponse>>(responseJson);
+        return result;
     }
     //ClaimRewards
     private async Task<PointSystemResponse> ClaimRewards(ClaimRewardRequest request)
