@@ -132,14 +132,13 @@ public class PointSystemClient : IPointSystemClient
         }
 
     }
+    //Generic method to execute the request to the loyalty point system api based on the endpoint and request type
     public async Task<TResponse?> ExecuteAsync<TRequest, TResponse>(PointSystemEndpoints pointSystemEndpoints, TRequest? request) where TResponse : class
     {
         bool isEnabled = Convert.ToBoolean(_configuration["LoyaltyPointSystem:IsEnabled"]);
 
         if (isEnabled == false)
             throw new PointSystemServiceException("Loyalty point system api is disabled in appsettings.json.Make it 'IsEnable : true'", PointSystemServiceFailure.IsNotEnabled);
-
-        HttpClient httpClient = _httpClientFactory.CreateClient("LoyaltyPointSystemClient");
 
         TResponse? result = null;
         switch (pointSystemEndpoints)
@@ -156,6 +155,8 @@ public class PointSystemClient : IPointSystemClient
             case PointSystemEndpoints.ClaimRewards:
                 result = await ClaimRewards((request as ClaimRewardRequest)!) as TResponse;
                 break;
+            default:
+                throw new PointSystemServiceException("Invalid endpoint or method",PointSystemServiceFailure.InvalidRequest);
         }
         return result;
 

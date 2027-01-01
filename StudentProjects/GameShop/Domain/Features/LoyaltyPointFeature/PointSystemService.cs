@@ -17,24 +17,6 @@ public class PointSystemService : IPointSystemService
         _db = db;
     }
 
-    public Task<List<ViewRewardsResponse>> ViewRewardsAsync()
-    {
-        return _client.ExecuteAsync<string,List<ViewRewardsResponse>>(PointSystemEndpoints.ViewRewards, null)!;
-    }
-
-
-    public Task<ViewBalanceResponse> ViewBalanceAsync(int customerId)
-    {
-        return _client.ExecuteAsync<string, ViewBalanceResponse>(PointSystemEndpoints.ViewBalance, $"customer-{customerId}")!;
-    }
-
-
-    public Task<PointSystemResponse> ClaimRewardAsync(CustomClaimRewardRequest request)
-    {
-        var claimRewardRequest = ModelConverter.ToClaimRewardRequest(request);
-        return _client.ExecuteAsync<ClaimRewardRequest, PointSystemResponse>(PointSystemEndpoints.ClaimRewards, claimRewardRequest)!;
-    }
-
     public async Task<string> AddPointAsync(CustomAddPointRequest request)
     {
         try
@@ -58,7 +40,7 @@ public class PointSystemService : IPointSystemService
             };
 
             var result = await _client.ExecuteAsync<AddPointRequest,AddPointResponse>(PointSystemEndpoints.AddPoint, processEventRequest);
-            return $"Points Received.Total point : {result.CurrentBalance} points";
+            return $"Points Received.Total point : {result?.CurrentBalance ?? 0} points";
         }
         catch (PointSystemServiceException ex)
         {
